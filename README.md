@@ -24,6 +24,30 @@ This is not presented as a claim that any model is immediately clinically useful
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
 
+## Master project task tracker
+
+Check [TASKS.md](TASKS.md) for the complete work plan. Every task has a checkbox, current status, purpose, deliverables, verification method, and GPU/CPU guidance.
+
+Status format:
+
+- `[ ]` = not started
+- `[~]` = in progress
+- `[x]` = completed and tested
+- `[!]` = blocked
+
+The first task to finish is **M1.1: download and inventory METABRIC and TCGA-BRCA**. We will finish one numbered task at a time, push the result to GitHub, and explain in plain language what changed and what it enables next.
+
+## Runtime and GPU policy
+
+The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
+
+- Check GPU memory and utilization with `nvidia-smi`.
+- Check a long-running command every 5 minutes.
+- Stop or investigate work that produces no output or no GPU/CPU progress for 15 minutes.
+- Prefer data and memory-efficient batches for the small breast-cancer cohorts.
+- Do not move a CPU task to GPU only for appearance; first confirm that the library and workflow actually use CUDA.
+- CPU is required for current scikit-learn/scikit-survival work unless a CUDA implementation is added and measured.
+
 ## Scientific design
 
 - **Primary task:** overall survival (OS)
