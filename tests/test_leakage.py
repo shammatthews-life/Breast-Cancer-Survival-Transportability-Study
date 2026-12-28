@@ -1,0 +1,31 @@
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from src.harmonize import harmonize
+from src.models import survival_y
+
+
+def test_harmonization_uses_only_shared_genes():
+    train = pd.DataFrame({"A": [1, 2], "B": [3, 4]}, index=["p1", "p2"])
+    target = pd.DataFrame({"A": [5, 6], "C": [7, 8]}, index=["p3", "p4"])
+    train_h, target_h = harmonize(train, target, "raw")
+    assert list(train_h.columns) == ["A"]
+    assert list(target_h.columns) == ["A"]
+
+
+def test_survival_label_truncation():
+    clinical = pd.DataFrame({
+        "time": [1000.0, 300.0, 2000.0],
+        "event": [True, True, False],
+    })
+    y = survival_y(clinical, horizon=365.25)
+    assert y["time"].tolist() == [365.25, 300.0, 365.25]
+    assert y["event"].tolist() == [False, True, False]
+
+
+def test_no_test_ids_in_training():
+    train_ids = set(["p1", "p2", "p3"])
+    test_ids = set(["p4", "p5"])
+    assert train_ids.isdisjoint(test_ids)

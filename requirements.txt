@@ -1,0 +1,14 @@
+pandas>=2.2
+numpy>=1.26
+scipy>=1.12
+scikit-learn>=1.4
+scikit-survival>=0.23
+lifelines>=0.28
+matplotlib>=3.8
+seaborn>=0.13
+PyYAML>=6.0
+openpyxl>=3.1
+pytest>=8.0
+requests>=2.31
+tqdm>=4.66
+

@@ -1,0 +1,23 @@
+seed: 42
+evaluation_horizon_years: 5
+outer_folds: 5
+inner_folds: 3
+bootstrap_samples: 1000
+top_variance_genes: 5000
+l1_ratios: [0.1, 0.5, 0.9]
+alpha_min_ratio: 0.01
+
+cohorts:
+  metabric:
+    role: training
+    expression: data/processed/metabric_expression.csv
+    clinical: data/processed/metabric_clinical.csv
+  tcga:
+    role: external_test
+    expression: data/processed/tcga_expression.csv
+    clinical: data/processed/tcga_clinical.csv
+  scanb:
+    role: external_test_optional
+    expression: data/processed/scanb_expression.csv
+    clinical: data/processed/scanb_clinical.csv
+
