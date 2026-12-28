@@ -5,6 +5,7 @@ import pandas as pd
 
 from src.harmonize import harmonize
 from src.models import survival_y
+from src.validation import validate_cohort
 
 
 def test_harmonization_uses_only_shared_genes():
@@ -29,3 +30,19 @@ def test_no_test_ids_in_training():
     train_ids = set(["p1", "p2", "p3"])
     test_ids = set(["p4", "p5"])
     assert train_ids.isdisjoint(test_ids)
+
+
+def test_cohort_validation_counts_patients_and_events():
+    expression = pd.DataFrame(
+        {"A": [1.0, 2.0]},
+        index=["p1", "p2"],
+    )
+    clinical = pd.DataFrame({
+        "patient_id": ["p1", "p2"],
+        "time": [500.0, 2000.0],
+        "event": [True, False],
+    })
+    result = validate_cohort("test", expression, clinical, 1826.25)
+    assert result.patient_count == 2
+    assert result.event_count == 1
+    assert result.expression_genes == 1

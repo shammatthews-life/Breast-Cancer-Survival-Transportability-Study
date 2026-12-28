@@ -28,6 +28,7 @@ requirements.txt        pip environment
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python workflows/download_data.py
+python workflows/validate_data.py
 python workflows/run_pipeline.py
 python -m pytest tests
 ```
