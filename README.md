@@ -23,6 +23,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M1.2 METABRIC normalization | Complete: 1,979 patients, 19,850 genes |
 | M1.3 TCGA-BRCA normalization | Complete: 1,057 patients, 20,338 genes |
 | M1.4 SCAN-B/GSE96058 normalization | Complete: 3,273 patients, 30,865 genes |
+| M1.5 complete cohort inventory | Complete: 17,399 shared genes |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -38,7 +39,23 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. The next task is **M1.5: create the complete cohort inventory**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. The next task is **M2.1: verify the repeated nested-CV implementation**.
+
+## What M1.1 means in simple terms
+
+M1.1 established the official data sources. It stored cBioPortal study metadata, molecular profiles, patient records, sample records, and clinical attributes for METABRIC and TCGA-BRCA. It also recorded SHA-256 file hashes and the direct-archive network limitation. No model result is claimed from M1.1; it proves that the project has a traceable source inventory.
+
+## What M1.2 means in simple terms
+
+M1.2 prepared METABRIC, the largest and longest-follow-up primary training cohort.
+
+- 2,509 source samples were reduced to 1,979 eligible records after survival and data alignment filters.
+- Microarray expression was organized as 1,979 patients by 19,850 genes.
+- Overall survival was truncated at 1826.25 days.
+- The corrected 5-year event count is 427.
+- Patient and gene IDs are unique and reproducible.
+
+The METABRIC event count is meaningful because the source cohort provides the largest training population in this comparison. Its microarray scale is still not assumed to be directly equivalent to TCGA or SCAN-B RNA-seq data.
 
 ## What M1.3 means in simple terms
 
@@ -76,6 +93,60 @@ An event that occurred after 5 years was converted to censored at the 5-year hor
 - No missing expression values
 
 **Why this matters.** TCGA-BRCA is not used to tune the METABRIC model. It is the first independent platform test: a model trained on METABRIC is later applied once to TCGA-BRCA and measured with its own event counts and confidence intervals.
+
+## What M1.4 means in simple terms
+
+M1.4 prepared SCAN-B/GSE96058, a population-based RNA-sequencing validation cohort.
+
+**Source.** The expression file came from the official NCBI GEO supplementary package for GSE96058. The series matrices supplied sample-level clinical fields and survival labels.
+
+**Replicate removal.** The GEO package contains 3,409 sample columns: 3,273 primary or unique samples and 136 technical replicates. Every sample title ending in `repl` was removed. This prevents the same tumor or RNA library from appearing in both training and validation and avoids duplicated patient information.
+
+**Survival preparation.** SCAN-B OS is expressed in days:
+
+- Overall survival days were converted to positive numeric follow-up.
+- Overall survival event was retained as a 0/1 indicator.
+- Follow-up was truncated at 1826.25 days.
+- Events after 5 years were censored at the horizon.
+
+**Final result.**
+
+- 3,273 eligible primary patients
+- 311 observed overall-survival events within 5 years
+- 30,865 genes
+- 136 technical replicates removed
+- No missing expression values
+- Exact expression and clinical patient alignment
+
+**Why this matters.** SCAN-B is a second independent RNA-sequencing test cohort. It helps distinguish population differences from platform differences by testing whether a METABRIC-trained model behaves similarly on TCGA-BRCA and SCAN-B.
+
+## What M1.5 means in simple terms
+
+M1.5 creates the final cross-cohort bookkeeping needed before modeling. It does not train a model or select genes.
+
+**Shared genes.** The inventory found 17,399 gene symbols present in METABRIC, TCGA-BRCA, and SCAN-B. Models should use this three-cohort intersection for a fully comparable transfer experiment.
+
+**Pairwise overlap.**
+
+- METABRIC and TCGA-BRCA share 19,020 genes.
+- METABRIC and SCAN-B share 17,774 genes.
+- TCGA-BRCA and SCAN-B share 18,426 genes.
+
+**Patient reconciliation.**
+
+| Cohort | Eligible patients | 5-year events | Event fraction |
+|---|---:|---:|---:|
+| METABRIC | 1,979 | 427 | 21.6% |
+| TCGA-BRCA | 1,057 | 98 | 9.3% |
+| SCAN-B | 3,273 | 311 | 9.5% |
+
+**Available clinical variables.** Age is available in all three cohorts. ER and PAM50 fields are available where the source explicitly supplies them. TCGA's inventory is explicit about unavailable ER/HER2 fields instead of silently filling negatives. Missing clinical fields remain missing rather than being used as evidence of absence.
+
+**Why this matters.** This inventory prevents three common publication errors:
+
+1. Comparing models across different patient sets.
+2. Silently dropping genes or patients.
+3. Reporting a clinical comparison that was not actually available in every cohort.
 
 ## Runtime and GPU policy
 
@@ -154,6 +225,8 @@ python workflows/prepare_tcga_api.py
 python workflows/verify_m1_3.py
 python workflows/prepare_scanb.py
 python workflows/verify_m1_4.py
+python workflows/create_cohort_inventory.py
+python workflows/verify_m1_5.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```
@@ -185,6 +258,9 @@ Outputs are written to `results/tables/`:
 - `external_results.csv` - Uno C-index and bootstrap intervals
 - `cohort_shift.csv` - cross-cohort classifier AUC after each harmonization arm
 - `scanb_patient_flow.csv` - SCAN-B source, replicate, and 5-year eligibility counts
+- `cohort_inventory.csv` - patient, event, age, gene, and clinical-variable baseline
+- `shared_gene_inventory.csv` - 17,399 genes present across all three cohorts
+- `pairwise_gene_intersection.csv` - shared-gene counts for every cohort pair
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 

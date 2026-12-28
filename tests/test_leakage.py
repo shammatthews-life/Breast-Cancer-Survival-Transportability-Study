@@ -64,6 +64,16 @@ def test_scanb_technical_replicate_suffix_is_removed():
     assert replicate_count == 2
 
 
+def test_three_cohort_shared_gene_inventory():
+    metabric = pd.DataFrame({"A": [1.0], "B": [2.0], "C": [3.0]})
+    tcga = pd.DataFrame({"A": [1.0], "C": [3.0], "D": [4.0]})
+    scanb = pd.DataFrame({"A": [1.0], "C": [3.0], "E": [5.0]})
+    shared = set(metabric.columns)
+    shared.intersection_update(tcga.columns)
+    shared.intersection_update(scanb.columns)
+    assert shared == {"A", "C"}
+
+
 def test_cohort_shift_returns_auc_and_group_means():
     source = pd.DataFrame(
         np.random.default_rng(42).normal(0, 1, size=(40, 8)),

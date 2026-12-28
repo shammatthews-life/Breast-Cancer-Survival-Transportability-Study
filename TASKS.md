@@ -78,13 +78,15 @@ How to read task entries:
 
 ### M1.5 - Create the complete cohort inventory
 
-- [ ] Merge shared gene names across cohorts.
-- [ ] Report common-gene count and missing-gene handling.
-- [ ] Record patients before and after every filter.
-- [ ] Produce baseline cohort characteristics.
-- **Output:** `cohort_validation.csv`, a patient-flow table, and shared-gene inventory.
+- [x] Merge shared gene names across cohorts.
+- [x] Report common-gene count and missing-gene handling.
+- [x] Record patients before and after every filter.
+- [x] Produce baseline cohort characteristics.
+- **Output:** `cohort_inventory.csv`, `cohort_validation.csv`, `complete_patient_flow.csv`, `shared_gene_inventory.csv`, and `pairwise_gene_intersection.csv`.
 - **Meaning:** Makes every downstream result traceable to an eligible patient count.
-- **Verification:** External and internal totals reconcile to source files.
+- **Verification:** 17,399 genes are shared across all three cohorts; METABRIC 1,979, TCGA-BRCA 1,057, and SCAN-B 3,273 patients reconcile exactly.
+- **Evidence:** `results/tables/m1_5_verified.csv`, `results/tables/cohort_inventory.csv`, and `results/tables/shared_gene_inventory.csv`.
+- **Harmonization note:** Missing-gene handling is explicit and no unmeasured clinical field is silently converted to a negative.
 - **Runtime:** CPU. GPU: not needed.
 
 ---
@@ -556,3 +558,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M1.2: METABRIC cohort preparation | `36ad331` | Prepared 1,979 patients and 19,850 genes with 427 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
 | 2026-12-28 | M1.3: TCGA-BRCA cohort preparation | `2a6b51e` | Prepared 1,057 patients and 20,338 log2(RSEM+1) genes with 98 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
 | 2026-12-28 | M1.4: SCAN-B/GSE96058 cohort preparation | `710e838` | Prepared 3,273 primary patients and 30,865 genes with 311 five-year overall-survival events. Removed 136 technical replicates and verified exact ID alignment. |
+| 2026-12-28 | M1.5: Complete cohort inventory | Pending final commit | Created 17,399-gene shared inventory and reconciled 1,979 METABRIC, 1,057 TCGA-BRCA, and 3,273 SCAN-B eligible patients. |
