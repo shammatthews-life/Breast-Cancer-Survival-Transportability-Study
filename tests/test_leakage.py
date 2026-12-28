@@ -6,6 +6,7 @@ import pandas as pd
 from src.harmonize import harmonize
 from src.models import survival_y
 from src.validation import validate_cohort
+from src.shift import cohort_shift
 
 
 def test_harmonization_uses_only_shared_genes():
@@ -46,3 +47,17 @@ def test_cohort_validation_counts_patients_and_events():
     assert result.patient_count == 2
     assert result.event_count == 1
     assert result.expression_genes == 1
+
+
+def test_cohort_shift_returns_auc_and_group_means():
+    source = pd.DataFrame(
+        np.random.default_rng(42).normal(0, 1, size=(40, 8)),
+        columns=[f"gene_{index}" for index in range(8)],
+    )
+    target = pd.DataFrame(
+        np.random.default_rng(43).normal(0.5, 1, size=(40, 8)),
+        columns=[f"gene_{index}" for index in range(8)],
+    )
+    result = cohort_shift(source, target, harmonization="raw", seed=42)
+    assert 0.0 <= result.cohort_classifier_auc <= 1.0
+    assert result.mean_source_risk != result.mean_target_risk

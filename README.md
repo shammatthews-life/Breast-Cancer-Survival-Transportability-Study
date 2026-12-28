@@ -1,78 +1,166 @@
 # Breast Cancer Survival Transportability Study
 
-## Study question
+## What this project studies
 
-How do gene-expression survival models trained on METABRIC transport to TCGA-BRCA and SCAN-B, and what explains a performance gap?
+This repository builds and audits gene-expression survival models across independent breast cancer cohorts. The central question is:
 
-The primary outcome is **overall survival through 5 years**. The primary metric is Uno's concordance index. A pre-specified protocol and analysis-lock workflow are included so that external-cohort results are not used for post hoc tuning.
+> **Can a model trained on METABRIC predict 5-year overall survival in TCGA-BRCA and SCAN-B, and why might its performance change?**
+
+This is not presented as a claim that any model is immediately clinically useful. The project prioritizes leakage-safe validation, external transportability, uncertainty, calibration, and honest failure analysis.
+
+## Current project status
+
+| Phase | Status |
+|---|---|
+| Protocol and analysis lock | Complete |
+| Reproducible Python environment | Complete |
+| Cohort schema and exclusion validation | Complete |
+| Harmonization comparison | Implemented |
+| Nested survival cross-validation | Implemented |
+| External Uno C-index evaluation | Implemented |
+| Cohort-shift diagnostics | Implemented |
+| Real-cohort preprocessing | Awaiting network/data access |
+| Manuscript and reporting package | Planned |
+
+The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
+
+## Scientific design
+
+- **Primary task:** overall survival (OS)
+- **Primary horizon:** 5 years
+- **Primary metric:** Uno's concordance index
+- **Training cohort:** METABRIC
+- **External cohorts:** TCGA-BRCA and SCAN-B/GSE96058
+- **Primary model:** elastic-net Cox
+- **Baseline models:** clinical-only Cox, subtype-only Cox, ridge Cox
+- **Engineering principles:** nested cross-validation, one patient per sample, patient-level splits, and no external-cohort tuning
+
+The primary success criterion is an external Uno C-index confidence interval excluding 0.5 **and** improvement over clinical-only Cox. If this is not achieved, the failure decomposition becomes a substantive result rather than being hidden.
 
 ## Repository layout
 
 ```text
-config/                 YAML configuration
-data/{raw,interim,processed}/
-src/                    data, harmonization, training, evaluation modules
-tests/                  leakage and utility tests
-workflows/              reproducible pipeline entry points
-notebooks/              exploratory work only
-results/{tables,figures}/
-PROTOCOL.md             preregistration and reporting plan
-environment.yml         conda environment
-requirements.txt        pip environment
+config/                 Prespecified seeds and analysis settings
+data/
+  raw/                  Untouched downloaded archives
+  interim/              Intermediate schema-normalized files
+  processed/            Modeling tables
+src/
+  data.py               Cohort loading and patient alignment
+  harmonize.py          Cross-platform harmonization arms
+  models.py             Cox model definitions
+  nested_cv.py          Fold-local nested cross-validation
+  evaluate.py           Uno C-index and bootstrap confidence intervals
+  validation.py         Cohort and event-count validation
+  shift.py              Cohort-separation diagnostics
+tests/                  Unit and leakage tests
+workflows/              Download, validation, and analysis entry points
+PROTOCOL.md             Prespecified methods and interpretation rules
+PROJECT_OVERVIEW.md     Project scope and eight-week plan
 ```
 
-## Quick start
+## Reproduce the environment
 
 ```powershell
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python workflows/download_data.py
-python workflows/validate_data.py
-python workflows/run_pipeline.py
-python -m pytest tests
+python -m pytest tests -q
 ```
 
-If PowerShell blocks activation, run:
+## Run a synthetic end-to-end demonstration
+
+This optional demo creates artificial gene-expression and survival data, so it can verify the numerical workflow without claiming to validate a cancer cohort:
 
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
+python workflows/demo_synthetic.py
 ```
 
-## Data acquisition
+The output is explicitly labeled synthetic and is written to `results/tables/synthetic_demo.csv`. It does not use or overwrite the public-cohort directories.
 
-The download workflow retrieves the METABRIC and TCGA-PanCancer-Atlas archives from cBioPortal. Raw archives are stored in `data/raw/` and are never edited.
+## Download and prepare public cohorts
 
-SCAN-B/GSE96058 is optional and requires an explicit data source or GEO package. `download_data.py` documents the expected file layout and does not silently substitute another cohort.
+```powershell
+python workflows/download_data.py
+python workflows/prepare_cbio.py
+python workflows/validate_data.py
+python workflows/analyze_shift.py
+```
 
-Expected processed naming:
+`prepare_cbio.py` searches the downloaded archives for cBioPortal expression and clinical files and writes standard modeling tables under `data/processed/`.
 
-- `data/processed/metabric_expression.csv`
-- `data/processed/metabric_clinical.csv`
-- `data/processed/tcga_expression.csv`
-- `data/processed/tcga_clinical.csv`
-- `data/processed/scanb_expression.csv`
-- `data/processed/scanb_clinical.csv`
+Place SCAN-B/GSE96058 files manually under `data/processed/` using the documented schema:
 
-Expression files use patient or sample rows and genes as columns. Clinical files use `patient_id`, `time`, `event`, and where available `age`, `stage`, `grade`, `er_status`, `her2_status`, `pam50_subtype`, `treatment`.
+| File | Required columns |
+|---|---|
+| `scanb_expression.csv` | Patient/sample index plus gene columns |
+| `scanb_clinical.csv` | `patient_id`, `time`, `event`; optional clinical variables |
 
-## Reproducibility rules
+Do not merge cohorts before creating model splits.
 
-1. Never select genes, tune models, or compute harmonization parameters using external test outcomes.
-2. Put all data-dependent preprocessing in a fold-local pipeline.
-3. Keep only one primary tumor sample per patient.
-4. Use training-derived risk thresholds only.
-5. Freeze the analysis before touching external test cohorts.
-6. Report Uno's C at 5 years as primary; do not report Harrell's C for the primary claim.
-7. Label all post-lock analyses exploratory.
+## Run the analysis
 
-## Modeling scope
+```powershell
+python workflows/run_pipeline.py
+python workflows/validate_data.py
+```
 
-- Primary model: elastic-net Cox
-- Baselines: clinical-only Cox, PAM50 subtype Cox, published-signature Cox, ridge Cox
-- Optional low-dimensional and non-linear models
-- Harmonization arms: raw, within-gene z-score, rank normalization, reference-frozen scaling
+Outputs are written to `results/tables/`:
 
-The included code is intentionally conservative and data-schema tolerant. All results must be reviewed against patient flow and event counts before publication.
+- `cohort_validation.csv` - eligible patient and event counts
+- `internal_nested_cv.csv` - outer-fold internal results
+- `external_results.csv` - Uno C-index and bootstrap intervals
+- `cohort_shift.csv` - cross-cohort classifier AUC after each harmonization arm
 
+These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
+
+## Harmonization arms
+
+| Arm | Method | Interpretation |
+|---|---|---|
+| Raw | Shared gene intersection | Baseline platform comparison |
+| Gene z-score | Standardization with reference training statistics | Tests scale removal |
+| Within-cohort z-score | Independent cohort-level gene scaling | Tests stronger descriptive normalization |
+| Rank | Per-sample rank normalization plus scaling | Tests monotonic-order robustness |
+
+## Leakage safeguards
+
+The pipeline avoids data leakage by:
+
+1. Fitting variance filters, scalers, and feature selection inside outer training folds.
+2. Keeping hyperparameter tuning inside inner folds.
+3. Evaluating TCGA and SCAN-B only after the training configuration is frozen.
+4. Using training-derived risk thresholds.
+5. Requiring one unique patient/sample per row.
+6. Never fitting batch correction across training and external test data.
+
+The README does not describe a completed real-cohort study until the required data has been acquired and the results are reproducible.
+
+## Failure analysis
+
+The next study modules quantify:
+
+- Remaining cohort separation using logistic-regression AUC
+- PCA overlap by cohort and molecular subtype
+- External C-index by ER status and PAM50 subtype
+- Source-model recalibration
+- Target-cohort ceiling performance
+- Concept shift through per-gene hazard ratios
+- Negative controls using shuffled survival labels and random genes
+
+## Reporting and publication
+
+The final study package should include:
+
+- CONSORT-style patient-flow tables
+- Table 1 for cohort characteristics
+- Uno C-index with bootstrap confidence intervals
+- Calibration slope and calibration-in-the-large
+- 5-year IPCW Brier score
+- Kaplan-Meier curves based on training thresholds
+- Feature stability and Jaccard overlap
+- TRIPOD+AI, PROBAST, and REMARK checklists
+- Explicit prognostic-only and treatment-confounding limitations
+
+See [PROTOCOL.md](PROTOCOL.md) for preregistration details and [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) for the eight-week execution plan.
