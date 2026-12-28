@@ -565,4 +565,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M1.4: SCAN-B/GSE96058 cohort preparation | `710e838` | Prepared 3,273 primary patients and 30,865 genes with 311 five-year overall-survival events. Removed 136 technical replicates and verified exact ID alignment. |
 | 2026-12-28 | M1.5: Complete cohort inventory | `421d998` | Created 17,399-gene shared inventory and reconciled 1,979 METABRIC, 1,057 TCGA-BRCA, and 3,273 SCAN-B eligible patients. |
 | 2026-12-28 | M2.1: Repeated nested-CV and GPU benchmark | `7de84f4` | Completed 25 GPU outer folds on METABRIC. Mean Uno C 0.6885, median 0.6861, SD 0.0265. Elastic-net remains the primary model. |
-| 2026-12-28 | M2.2: Clinical-only baseline | Pending final commit | Completed 25 repeated METABRIC clinical-only ridge-Cox folds. Mean Uno C 0.7266, median 0.7275, SD 0.0284. |
+| 2026-12-28 | M2.2: Clinical-only baseline | `70f5337` | Completed 25 repeated METABRIC clinical-only ridge-Cox folds. Mean Uno C 0.7266, median 0.7275, SD 0.0284. |
