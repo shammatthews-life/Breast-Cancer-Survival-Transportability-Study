@@ -546,4 +546,4 @@ Add entries here after each task is verified:
 | Date | Task | Commit | Plain-language outcome |
 |---|---|---|---|
 | 2026-12-28 | Repository foundation and synthetic workflow | `3dcc626` | The repository can download, validate, harmonize, cross-validate, and demonstrate the pipeline; real-cohort work remains. |
-| 2026-12-28 | M1.1: Official-cohort acquisition and inventory | Pending final commit | Downloaded study metadata and patient/sample records through the official cBioPortal REST API. Direct archive DNS was unavailable and is logged honestly. |
+| 2026-12-28 | M1.1: Official-cohort acquisition and inventory | `3542656` | Downloaded study metadata and patient/sample records through the official cBioPortal REST API. Direct archive DNS was unavailable and is logged honestly. |

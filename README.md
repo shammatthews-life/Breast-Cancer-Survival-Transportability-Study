@@ -108,6 +108,7 @@ The output is explicitly labeled synthetic and is written to `results/tables/syn
 
 ```powershell
 python workflows/download_data.py
+python workflows/verify_m1_1.py
 python workflows/prepare_cbio.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
