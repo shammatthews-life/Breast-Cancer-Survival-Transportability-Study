@@ -61,21 +61,19 @@ How to read task entries:
 - **Evidence:** `results/tables/m1_3_verified.csv`, `results/tables/tcga_patient_flow.csv`, and `data/processed/tcga_manifest.json`.
 - **Data-quality note:** TCGA expression is complete with no missing values in the processed matrix.
 - **Runtime:** CPU. GPU: not needed.
-- **Output:** `data/processed/tcga_expression.csv` and `data/processed/tcga_clinical.csv`.
-- **Meaning:** Creates the first independent external test cohort.
-- **Verification:** Schema validation passes and 5-year event counts are available.
-- **Runtime:** CPU. GPU: not needed.
 
 ### M1.4 - Add SCAN-B/GSE96058
 
-- [ ] Obtain the GSE96058 expression and survival package.
-- [ ] Remove technical replicate IDs and duplicate tumor samples.
-- [ ] Confirm the overall-survival endpoint.
-- [ ] Normalize identifiers and create standard processed tables.
-- [ ] Record cohort size and follow-up at 5 years.
-- **Output:** `data/processed/scanb_expression.csv` and `data/processed/scanb_clinical.csv`.
+- [x] Obtain the GSE96058 expression and survival package.
+- [x] Remove technical replicate IDs and duplicate tumor samples.
+- [x] Confirm the overall-survival endpoint.
+- [x] Normalize identifiers and create standard processed tables.
+- [x] Record cohort size and follow-up at 5 years.
+- **Output:** `data/processed/scanb_expression.csv`, `data/processed/scanb_clinical.csv`, and `results/tables/scanb_patient_flow.csv`.
 - **Meaning:** Adds a population-based RNA-seq external test cohort.
-- **Verification:** No replicate suffixes remain and validation passes.
+- **Verification:** 3,273 primary patients, 311 five-year events, 30,865 genes, 136 technical replicates removed, exact ID alignment, and no missing expression values.
+- **Evidence:** `results/tables/m1_4_verified.csv`, `results/tables/scanb_patient_flow.csv`, and `data/processed/scanb_manifest.json`.
+- **Source note:** Expression and clinical matrices are from the official NCBI GEO GSE96058 package. GEO values are retained; no additional log transformation is applied.
 - **Runtime:** CPU. GPU: not needed.
 
 ### M1.5 - Create the complete cohort inventory
@@ -557,3 +555,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M1.1: Official-cohort acquisition and inventory | `3542656` | Downloaded study metadata and patient/sample records through the official cBioPortal REST API. Direct archive DNS was unavailable and is logged honestly. |
 | 2026-12-28 | M1.2: METABRIC cohort preparation | `36ad331` | Prepared 1,979 patients and 19,850 genes with 427 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
 | 2026-12-28 | M1.3: TCGA-BRCA cohort preparation | `2a6b51e` | Prepared 1,057 patients and 20,338 log2(RSEM+1) genes with 98 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
+| 2026-12-28 | M1.4: SCAN-B/GSE96058 cohort preparation | Pending final commit | Prepared 3,273 primary patients and 30,865 genes with 311 five-year overall-survival events. Removed 136 technical replicates and verified exact ID alignment. |

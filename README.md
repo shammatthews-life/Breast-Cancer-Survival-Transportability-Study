@@ -22,6 +22,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M1.1 official-cohort acquisition | Complete through cBioPortal REST API |
 | M1.2 METABRIC normalization | Complete: 1,979 patients, 19,850 genes |
 | M1.3 TCGA-BRCA normalization | Complete: 1,057 patients, 20,338 genes |
+| M1.4 SCAN-B/GSE96058 normalization | Complete: 3,273 patients, 30,865 genes |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -37,7 +38,44 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. The next task is **M1.4: add SCAN-B/GSE96058**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. The next task is **M1.5: create the complete cohort inventory**.
+
+## What M1.3 means in simple terms
+
+M1.3 prepared TCGA-BRCA, an independent RNA-sequencing breast-cancer cohort, for use as an external test set.
+
+**Source.** The repository used the official cBioPortal TCGA-PanCancer-Atlas study `brca_tcga_pan_can_atlas_2018`. It downloaded the study's RNA-seq RSEM molecular profile and patient/sample clinical attributes through the official REST API.
+
+**Patient selection.** The workflow started with 1,084 TCGA-BRCA sample records. It used the 1,082 samples in the official RNA-seq sample list, retained only `Primary Solid Tumor` samples, and reduced the data to one sample per patient. The source had no duplicate primary-patient samples in this RNA-seq selection.
+
+**Data preparation.** TCGA RSEM expression was converted using:
+
+```text
+log2(RSEM + 1)
+```
+
+This makes expression values easier to compare with other statistical procedures and prevents the log transform from taking an undefined value at RSEM zero.
+
+**Survival preparation.** OS status was converted to a true/false event, OS months were converted to days, and follow-up was truncated at:
+
+```text
+5 years = 1826.25 days
+```
+
+An event that occurred after 5 years was converted to censored at the 5-year horizon. This is a prospective horizon rule, not an outcome-based adjustment.
+
+**Final result.**
+
+- 1,057 eligible patients
+- 98 observed overall-survival events within 5 years
+- 20,338 genes
+- 1,057 expression rows and 1,057 clinical rows
+- Exact matching patient IDs
+- No duplicate patient IDs
+- No infinite or negative log2 expression values
+- No missing expression values
+
+**Why this matters.** TCGA-BRCA is not used to tune the METABRIC model. It is the first independent platform test: a model trained on METABRIC is later applied once to TCGA-BRCA and measured with its own event counts and confidence intervals.
 
 ## Runtime and GPU policy
 
@@ -114,13 +152,17 @@ python workflows/prepare_metabric_api.py
 python workflows/verify_m1_2.py
 python workflows/prepare_tcga_api.py
 python workflows/verify_m1_3.py
+python workflows/prepare_scanb.py
+python workflows/verify_m1_4.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```
 
 `prepare_cbio.py` searches the downloaded archives for cBioPortal expression and clinical files and writes standard modeling tables under `data/processed/`.
 
-Place SCAN-B/GSE96058 files manually under `data/processed/` using the documented schema:
+SCAN-B/GSE96058 is downloaded and prepared automatically by `prepare_scanb.py`. Its official NCBI GEO package includes 3,273 primary samples plus 136 technical replicates. The workflow removes every title ending in `repl` before joining expression to survival.
+
+The resulting processed schema is:
 
 | File | Required columns |
 |---|---|
@@ -142,6 +184,7 @@ Outputs are written to `results/tables/`:
 - `internal_nested_cv.csv` - outer-fold internal results
 - `external_results.csv` - Uno C-index and bootstrap intervals
 - `cohort_shift.csv` - cross-cohort classifier AUC after each harmonization arm
+- `scanb_patient_flow.csv` - SCAN-B source, replicate, and 5-year eligibility counts
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 

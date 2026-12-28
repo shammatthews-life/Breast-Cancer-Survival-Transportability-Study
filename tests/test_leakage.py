@@ -56,6 +56,14 @@ def test_tcga_rsem_is_logged_with_positive_values():
     assert transformed.max() < np.log2(198.09 + 1)
 
 
+def test_scanb_technical_replicate_suffix_is_removed():
+    titles = ["F30", "F30repl", "F31", "F31repl"]
+    primary = [title for title in titles if not title.lower().endswith("repl")]
+    replicate_count = len(titles) - len(primary)
+    assert primary == ["F30", "F31"]
+    assert replicate_count == 2
+
+
 def test_cohort_shift_returns_auc_and_group_means():
     source = pd.DataFrame(
         np.random.default_rng(42).normal(0, 1, size=(40, 8)),
