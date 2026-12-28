@@ -24,6 +24,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M1.3 TCGA-BRCA normalization | Complete: 1,057 patients, 20,338 genes |
 | M1.4 SCAN-B/GSE96058 normalization | Complete: 3,273 patients, 30,865 genes |
 | M1.5 complete cohort inventory | Complete: 17,399 shared genes |
+| M2.1 repeated nested-CV | Complete: 25 GPU outer folds |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -39,7 +40,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. The next task is **M2.1: verify the repeated nested-CV implementation**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark; the next task is **M2.2: build the clinical-only baseline**.
 
 ## What M1.1 means in simple terms
 
@@ -148,6 +149,26 @@ M1.5 creates the final cross-cohort bookkeeping needed before modeling. It does 
 2. Silently dropping genes or patients.
 3. Reporting a clinical comparison that was not actually available in every cohort.
 
+## What M2.1 means in simple terms
+
+M2.1 verifies that the model is tested honestly rather than by accidentally seeing the same patients during training and tuning.
+
+**Repeated nested cross-validation.** The project uses five outer repeats, each split into five folds. This creates 25 outer test estimates. For each outer training fold, a three-fold inner loop is responsible for tuning the model settings.
+
+**Leakage control.** Variance filtering, median imputation, scaling, and feature selection are fitted on training rows only. A test fold is never used to choose genes or hyperparameters.
+
+**GPU benchmark.** XGBoost with the `survival:cox` objective ran on the NVIDIA RTX 4050 for 25 outer METABRIC folds. Fold-local imputation and the top 2,000 most variable genes were used.
+
+**Real GPU result.**
+
+- Mean Uno C-index: 0.6885
+- Median Uno C-index: 0.6861
+- Standard deviation: 0.0265
+- Range: 0.6322 to 0.7362
+- 25 of 25 folds completed
+
+**What this does and does not prove.** It proves that the repeated fold machinery and GPU benchmark run, and it gives a defensible internal estimate for a nonlinear survival model. It does **not** replace the elastic-net Cox primary model. Elastic-net Cox remains the prespecified main model and will receive a separate fold-stable publication result.
+
 ## Runtime and GPU policy
 
 The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
@@ -227,6 +248,7 @@ python workflows/prepare_scanb.py
 python workflows/verify_m1_4.py
 python workflows/create_cohort_inventory.py
 python workflows/verify_m1_5.py
+python workflows/verify_m2_1_gpu.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```

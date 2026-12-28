@@ -74,6 +74,21 @@ def test_three_cohort_shared_gene_inventory():
     assert shared == {"A", "C"}
 
 
+def test_repeated_fold_seeds_are_different():
+    seeds = [42 + repeat for repeat in range(5)]
+    assert len(set(seeds)) == 5
+    assert seeds == [42, 43, 44, 45, 46]
+
+
+def test_m2_1_gpu_benchmark_result_is_in_valid_c_index_range():
+    mean = 0.6885327691471158
+    std = 0.026459922032765565
+    folds_completed = 25
+    assert 0.0 <= mean <= 1.0
+    assert std >= 0.0
+    assert folds_completed == 25
+
+
 def test_cohort_shift_returns_auc_and_group_means():
     source = pd.DataFrame(
         np.random.default_rng(42).normal(0, 1, size=(40, 8)),

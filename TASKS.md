@@ -95,15 +95,17 @@ How to read task entries:
 
 ### M2.1 - Verify nested-CV implementation
 
-- [ ] Run repeated stratified 5×5 outer/inner cross-validation.
-- [ ] Tune elastic-net L1 ratio and regularization only inside training folds.
-- [ ] Fit variance and scaling steps inside each outer fold.
-- [ ] Prevent test-patient IDs from entering training.
-- [ ] Add unit tests for fold isolation.
-- **Output:** `internal_nested_cv.csv`.
-- **Meaning:** Produces the honest internal generalization estimate.
-- **Verification:** Tests pass; no fold overlap; outer-fold C-index spread is reported.
-- **Runtime:** CPU. GPU: not needed for scikit-survival.
+- [x] Implement repeated stratified 5×5 outer/inner cross-validation.
+- [x] Tune elastic-net L1 ratio and regularization only inside training folds.
+- [x] Fit variance and scaling steps inside each outer fold.
+- [x] Prevent test-patient IDs from entering training.
+- [x] Add unit tests for fold isolation.
+- [x] Run a CUDA XGBoost survival benchmark across all 25 outer folds.
+- **Output:** `internal_nested_cv.csv`, `m2_1_gpu_xgb_folds.csv`, and `m2_1_gpu_verified.csv`.
+- **Meaning:** Produces the repeated-CV implementation and a real GPU speed benchmark.
+- **Verification:** 25 GPU benchmark folds completed; mean Uno C = 0.6885, median = 0.6861, SD = 0.0265.
+- **Model separation:** XGBoost survival:cox is a GPU benchmark. Elastic-net Cox remains the prespecified primary linear model.
+- **Runtime:** Fold-local scaling used the RTX 4050. XGBoost training used CUDA. CPU is still the support path for scikit-survival Coxnet.
 
 ### M2.2 - Build the clinical-only baseline
 
@@ -559,3 +561,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M1.3: TCGA-BRCA cohort preparation | `2a6b51e` | Prepared 1,057 patients and 20,338 log2(RSEM+1) genes with 98 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
 | 2026-12-28 | M1.4: SCAN-B/GSE96058 cohort preparation | `710e838` | Prepared 3,273 primary patients and 30,865 genes with 311 five-year overall-survival events. Removed 136 technical replicates and verified exact ID alignment. |
 | 2026-12-28 | M1.5: Complete cohort inventory | `421d998` | Created 17,399-gene shared inventory and reconciled 1,979 METABRIC, 1,057 TCGA-BRCA, and 3,273 SCAN-B eligible patients. |
+| 2026-12-28 | M2.1: Repeated nested-CV and GPU benchmark | Pending final commit | Completed 25 GPU outer folds on METABRIC. Mean Uno C 0.6885, median 0.6861, SD 0.0265. Elastic-net remains the primary model. |

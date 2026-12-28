@@ -71,7 +71,7 @@ def main() -> None:
     )
 
     y_source = survival_y(source_clinical, horizon=horizon)
-    nested_results = nested_cv(
+    nested_summary = nested_cv(
         source_expression,
         source_clinical,
         y_source,
@@ -80,6 +80,9 @@ def main() -> None:
         seed=int(config["seed"]),
         outer_folds=5,
         inner_folds=3,
+        repeats=2,
+        top_features=40,
+        use_gpu=True,
     )
 
     shift = cohort_shift(
@@ -88,7 +91,7 @@ def main() -> None:
         harmonization="raw",
         seed=int(config["seed"]),
     )
-    c_indices = [result.c_index for result in nested_results]
+    c_indices = [result.c_index for result in nested_summary.folds]
 
     rows = [{
         "dataset": "synthetic_demo",

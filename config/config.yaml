@@ -2,6 +2,7 @@ seed: 42
 evaluation_horizon_years: 5
 outer_folds: 5
 inner_folds: 3
+outer_repeats: 5
 bootstrap_samples: 1000
 top_variance_genes: 5000
 l1_ratios: [0.1, 0.5, 0.9]

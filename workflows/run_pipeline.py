@@ -24,7 +24,7 @@ def main() -> None:
     )
     y_train = survival_y(train_clinical, horizon=horizon)
 
-    nested_results = nested_cv(
+    nested_summary = nested_cv(
         train_expression,
         train_clinical,
         y_train,
@@ -33,13 +33,30 @@ def main() -> None:
         seed=int(config["seed"]),
         outer_folds=int(config["outer_folds"]),
         inner_folds=int(config["inner_folds"]),
+        repeats=int(config["outer_repeats"]),
+        top_features=int(config["top_variance_genes"]),
+        use_gpu=True,
     )
     nested_output = Path("results/tables")
     nested_output.mkdir(parents=True, exist_ok=True)
     pd.DataFrame([
-        {"outer_fold": index + 1, "uno_c_index": result.c_index, "selected_l1_ratio": result.l1_ratio}
-        for index, result in enumerate(nested_results)
+        {
+            "repeat": result.repeat,
+            "outer_fold": result.outer_fold,
+            "uno_c_index": result.c_index,
+            "selected_l1_ratio": result.l1_ratio,
+            "selected_alpha": result.selected_alpha,
+        }
+        for result in nested_summary.folds
     ]).to_csv(nested_output / "internal_nested_cv.csv", index=False)
+    pd.DataFrame([{
+        "mean_uno_c": nested_summary.mean_c_index,
+        "std_uno_c": nested_summary.std_c_index,
+        "median_uno_c": nested_summary.median_c_index,
+        "gpu_status": nested_summary.gpu_status,
+        "outer_folds": int(config["outer_folds"]) * int(config["outer_repeats"]),
+        "top_features": int(config["top_variance_genes"]),
+    }]).to_csv(nested_output / "nested_cv_summary.csv", index=False)
 
     rows = []
     train_n, train_events = event_counts(train_clinical, horizon)
