@@ -558,4 +558,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M1.2: METABRIC cohort preparation | `36ad331` | Prepared 1,979 patients and 19,850 genes with 427 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
 | 2026-12-28 | M1.3: TCGA-BRCA cohort preparation | `2a6b51e` | Prepared 1,057 patients and 20,338 log2(RSEM+1) genes with 98 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
 | 2026-12-28 | M1.4: SCAN-B/GSE96058 cohort preparation | `710e838` | Prepared 3,273 primary patients and 30,865 genes with 311 five-year overall-survival events. Removed 136 technical replicates and verified exact ID alignment. |
-| 2026-12-28 | M1.5: Complete cohort inventory | Pending final commit | Created 17,399-gene shared inventory and reconciled 1,979 METABRIC, 1,057 TCGA-BRCA, and 3,273 SCAN-B eligible patients. |
+| 2026-12-28 | M1.5: Complete cohort inventory | `421d998` | Created 17,399-gene shared inventory and reconciled 1,979 METABRIC, 1,057 TCGA-BRCA, and 3,273 SCAN-B eligible patients. |
