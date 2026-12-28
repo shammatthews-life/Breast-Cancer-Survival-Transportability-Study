@@ -35,14 +35,16 @@ How to read task entries:
 
 ### M1.2 - Prepare normalized METABRIC data
 
-- [ ] Identify the expression, patient, clinical, survival, and molecular-subtype files.
-- [ ] Convert expression values to one patient-by-gene table.
-- [ ] Keep one primary sample per patient.
-- [ ] Truncate overall survival at 5 years.
-- [ ] Record every exclusion and write a patient-flow table.
+- [x] Identify the expression, patient, clinical, survival, and molecular-subtype fields through the official API.
+- [x] Convert expression values to one patient-by-gene table.
+- [x] Keep one primary sample per patient.
+- [x] Truncate overall survival at 5 years.
+- [x] Record every exclusion and write a patient-flow table.
 - **Output:** `data/processed/metabric_expression.csv`, `data/processed/metabric_clinical.csv`, and a patient-flow record.
 - **Meaning:** Produces a clean, auditable METABRIC training cohort.
-- **Verification:** Schema validation passes and event counts are reported.
+- **Verification:** 1,979 patients, 1,143 five-year events, 19,850 genes, exact ID alignment, no duplicates, no male records, and no infinite expression values.
+- **Evidence:** `results/tables/m1_2_verified.csv`, `results/tables/metabric_patient_flow.csv`, and `data/processed/metabric_manifest.json`.
+- **Data-quality note:** 16 isolated missing values occur in 39,283,150 expression measurements (approximately 0.0000407%).
 - **Runtime:** CPU. GPU: not needed.
 
 ### M1.3 - Prepare normalized TCGA-BRCA data
@@ -547,3 +549,4 @@ Add entries here after each task is verified:
 |---|---|---|---|
 | 2026-12-28 | Repository foundation and synthetic workflow | `3dcc626` | The repository can download, validate, harmonize, cross-validate, and demonstrate the pipeline; real-cohort work remains. |
 | 2026-12-28 | M1.1: Official-cohort acquisition and inventory | `3542656` | Downloaded study metadata and patient/sample records through the official cBioPortal REST API. Direct archive DNS was unavailable and is logged honestly. |
+| 2026-12-28 | M1.2: METABRIC cohort preparation | Pending final commit | Prepared 1,979 patients and 19,850 genes with 1,143 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |

@@ -20,7 +20,8 @@ This is not presented as a claim that any model is immediately clinically useful
 | External Uno C-index evaluation | Implemented |
 | Cohort-shift diagnostics | Implemented |
 | M1.1 official-cohort acquisition | Complete through cBioPortal REST API |
-| Real-cohort preprocessing | Ready for M1.2 |
+| M1.2 METABRIC normalization | Complete: 1,979 patients, 19,850 genes |
+| TCGA-BRCA preprocessing | Next after M1.3 |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -36,7 +37,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. The direct archive host is unavailable in this environment, so the repository records that limitation transparently. The next task is **M1.2: prepare normalized METABRIC data**.
+M1.1 is complete through the official cBioPortal REST API, and M1.2 is complete with 1,979 normalized METABRIC patients and 19,850 genes. The next task is **M1.3: prepare normalized TCGA-BRCA data**.
 
 ## Runtime and GPU policy
 
@@ -109,7 +110,8 @@ The output is explicitly labeled synthetic and is written to `results/tables/syn
 ```powershell
 python workflows/download_data.py
 python workflows/verify_m1_1.py
-python workflows/prepare_cbio.py
+python workflows/prepare_metabric_api.py
+python workflows/verify_m1_2.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```
