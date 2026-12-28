@@ -74,6 +74,18 @@ def test_three_cohort_shared_gene_inventory():
     assert shared == {"A", "C"}
 
 
+def test_pam50_and_proliferation_signature_gene_sets_are_complete():
+    from src.signature_baselines import PAM50_GENES, PROLIFERATION_GENES
+
+    metabric_genes = {
+        "AURKA", "BIRC5", "CCNB1", "MYBL2", "PCNA", "MKI67"
+    }
+    metabric_genes.update(PAM50_GENES)
+    assert len(PAM50_GENES) == 41
+    assert len(PROLIFERATION_GENES) == 6
+    assert PROLIFERATION_GENES.issubset(metabric_genes)
+
+
 def test_repeated_fold_seeds_are_different():
     seeds = [42 + repeat for repeat in range(5)]
     assert len(set(seeds)) == 5

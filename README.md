@@ -26,6 +26,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M1.5 complete cohort inventory | Complete: 17,399 shared genes |
 | M2.1 repeated nested-CV | Complete: 25 GPU outer folds |
 | M2.2 clinical-only baseline | Complete: 25 repeated folds |
+| M2.3 PAM50 and signature baselines | Complete: 25 repeated folds each |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -41,7 +42,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. The next task is **M2.3: build the PAM50 and published-signature baselines**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. The next task is **M2.4: add the ridge-Cox expression baseline**.
 
 ## What M1.1 means in simple terms
 
@@ -203,6 +204,36 @@ Missing values are filled from the training fold only. Categorical variables are
 
 **Why this matters.** The clinical-only baseline is the benchmark that every expression model must beat or improve on. It is also a strong reason to continue toward combined expression-plus-clinical modeling rather than assuming gene expression automatically adds information.
 
+## What M2.3 means in simple terms
+
+M2.3 adds two meaningful biological baselines that are easier to interpret than a genome-wide model.
+
+**PAM50 subtype baseline.** The model uses the METABRIC-provided PAM50 subtype category (`LumA`, `LumB`, `Her2`, `Basal`, `Normal`, and `claudin-low`) as a categorical Cox predictor. It does not use the 41 PAM50 expression genes to reconstruct the label. This is a subtype-only benchmark, not a PAM50 subtype classifier.
+
+**Proliferation baseline.** The workflow computes a standardized average of six known proliferation genes:
+
+- `MKI67`
+- `AURKA`
+- `BIRC5`
+- `CCNB1`
+- `MYBL2`
+- `PCNA`
+
+Each gene is standardized by its METABRIC mean and standard deviation before averaging. This creates a simple biological score that can be checked against more complex expression models.
+
+**Gene coverage.** The downloaded METABRIC matrix contains all 41 listed PAM50 genes and all six proliferation genes. No published-signature gene is silently assumed to exist.
+
+**25-fold METABRIC results.**
+
+| Baseline | Mean Uno C | Median Uno C | Standard deviation |
+|---|---:|---:|---:|
+| PAM50 subtype Cox | 0.6340 | 0.6390 | 0.0306 |
+| Six-gene proliferation score Cox | 0.6158 | 0.6181 | 0.0285 |
+
+**How to interpret these baselines.** The PAM50 subtype and proliferation baselines are below the clinical-only ridge-Cox mean of 0.7266 in the current internal METABRIC estimates. This does not prove that expression is useless; it shows that these simple published-style baselines should be compared against the same folds, horizon, and metric.
+
+**Circularity statement.** The PAM50 expression gene set is not used to predict or generate the PAM50 subtype in this baseline. It measures whether the externally supplied subtype category carries survival information.
+
 ## Runtime and GPU policy
 
 The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
@@ -284,6 +315,7 @@ python workflows/create_cohort_inventory.py
 python workflows/verify_m1_5.py
 python workflows/verify_m2_1_gpu.py
 python workflows/verify_m2_2.py
+python workflows/verify_m2_3.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```
@@ -321,6 +353,9 @@ Outputs are written to `results/tables/`:
 - `m2_2_verified.csv` - clinical-only ridge-Cox repeated-CV summary
 - `m2_2_clinical_folds.csv` - every outer fold and selected ridge alpha
 - `m2_2_clinical_coefficients.csv` - full-data clinical coefficient magnitudes
+- `published_signature_gene_coverage.csv` - PAM50 and proliferation gene coverage
+- `m2_3_verified.csv` - PAM50 and proliferation baseline summaries
+- `m2_3_signature_folds.csv` - every repeated-CV signature fold
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 

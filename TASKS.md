@@ -122,12 +122,15 @@ How to read task entries:
 
 ### M2.3 - Build subtype and published-signature baselines
 
-- [ ] Fit PAM50 subtype-only Cox.
-- [ ] Reproduce or load established signature scores where licensing and data permit.
-- [ ] Exclude circular PAM50 genes from subtype prediction.
-- **Output:** Baseline C-indexes and calibration metrics.
-- **Meaning:** Establishes meaningful comparison points instead of an unanchored model result.
-- **Verification:** Each signature's gene membership and data source are recorded.
+- [x] Fit PAM50 subtype-only Cox.
+- [x] Add a six-gene proliferation score as an established-style expression baseline.
+- [x] Exclude circular PAM50 expression genes from subtype-label construction.
+- [x] Verify every published-signature gene is present in METABRIC.
+- [x] Run 25 repeated outer folds for each baseline.
+- **Output:** `m2_3_verified.csv`, `m2_3_signature_folds.csv`, and `published_signature_gene_coverage.csv`.
+- **Meaning:** Establishes meaningful biological comparison points instead of an unanchored model result.
+- **Verification:** PAM50 mean Uno C 0.6340; proliferation mean 0.6158; all listed genes present.
+- **Circularity statement:** The PAM50 subtype is supplied by the clinical table and is not reconstructed from its expression genes.
 - **Runtime:** CPU.
 
 ### M2.4 - Add ridge Cox
@@ -566,3 +569,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M1.5: Complete cohort inventory | `421d998` | Created 17,399-gene shared inventory and reconciled 1,979 METABRIC, 1,057 TCGA-BRCA, and 3,273 SCAN-B eligible patients. |
 | 2026-12-28 | M2.1: Repeated nested-CV and GPU benchmark | `7de84f4` | Completed 25 GPU outer folds on METABRIC. Mean Uno C 0.6885, median 0.6861, SD 0.0265. Elastic-net remains the primary model. |
 | 2026-12-28 | M2.2: Clinical-only baseline | `70f5337` | Completed 25 repeated METABRIC clinical-only ridge-Cox folds. Mean Uno C 0.7266, median 0.7275, SD 0.0284. |
+| 2026-12-28 | M2.3: PAM50 and signature baselines | Pending final commit | Completed PAM50 subtype Cox and a six-gene proliferation-score Cox. Mean Uno C 0.6340 and 0.6158, respectively. |
