@@ -549,4 +549,4 @@ Add entries here after each task is verified:
 |---|---|---|---|
 | 2026-12-28 | Repository foundation and synthetic workflow | `3dcc626` | The repository can download, validate, harmonize, cross-validate, and demonstrate the pipeline; real-cohort work remains. |
 | 2026-12-28 | M1.1: Official-cohort acquisition and inventory | `3542656` | Downloaded study metadata and patient/sample records through the official cBioPortal REST API. Direct archive DNS was unavailable and is logged honestly. |
-| 2026-12-28 | M1.2: METABRIC cohort preparation | Pending final commit | Prepared 1,979 patients and 19,850 genes with 1,143 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
+| 2026-12-28 | M1.2: METABRIC cohort preparation | `36ad331` | Prepared 1,979 patients and 19,850 genes with 1,143 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
