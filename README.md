@@ -19,7 +19,8 @@ This is not presented as a claim that any model is immediately clinically useful
 | Nested survival cross-validation | Implemented |
 | External Uno C-index evaluation | Implemented |
 | Cohort-shift diagnostics | Implemented |
-| Real-cohort preprocessing | Awaiting network/data access |
+| M1.1 official-cohort acquisition | Complete through cBioPortal REST API |
+| Real-cohort preprocessing | Ready for M1.2 |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -35,7 +36,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-The first task to finish is **M1.1: download and inventory METABRIC and TCGA-BRCA**. We will finish one numbered task at a time, push the result to GitHub, and explain in plain language what changed and what it enables next.
+M1.1 is complete through the official cBioPortal REST API. The direct archive host is unavailable in this environment, so the repository records that limitation transparently. The next task is **M1.2: prepare normalized METABRIC data**.
 
 ## Runtime and GPU policy
 

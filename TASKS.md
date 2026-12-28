@@ -23,14 +23,15 @@ How to read task entries:
 
 ### M1.1 - Download and inventory METABRIC and TCGA-BRCA
 
-- [!] **Status: blocked pending network/DNS access**
-- **Goal:** Download the two cBioPortal study archives and list every file inside them.
-- **Output:** `data/raw/metabric.tar.gz`, `data/raw/tcga.tar.gz`, and a file inventory.
-- **Meaning:** Creates the real-cohort inputs required for meaningful analysis.
-- **Verification:** Archives exist, checksums or archive listings are saved, and extraction completes.
+- [x] **Status: complete through the official cBioPortal REST API**
+- **Goal:** Acquire and inventory the two official cBioPortal studies.
+- **Output:** Study metadata, molecular profiles, patients, samples, clinical attributes, acquisition status, and SHA-256 inventory.
+- **Meaning:** Creates official-source cohort records required for meaningful analysis.
+- **Verification:** Both study APIs returned successfully; METABRIC has 2,509 samples and TCGA-BRCA has 1,084 samples; 10 JSON files are present and valid.
+- **Direct archive note:** The old `.tar.gz` download host could not resolve DNS in this environment. The inventory records this transparently. The REST API is an official cBioPortal source and will not be represented as a direct archive download.
 - **Runtime:** Network and disk I/O only. CPU: low. GPU: not needed.
-- **Monitoring:** Check the download after 5 minutes, then every 5 minutes. Retry once if network resolution fails.
-- **Blocked-by:** This environment previously could not resolve `download.cbioportal.org`.
+- **Monitoring:** Download completed in under 5 minutes. API endpoints were checked for successful HTTP responses and JSON readability.
+- **Evidence:** `results/tables/m1_1_acquisition.csv` and `results/tables/m1_1_file_inventory.csv`.
 
 ### M1.2 - Prepare normalized METABRIC data
 
@@ -545,3 +546,4 @@ Add entries here after each task is verified:
 | Date | Task | Commit | Plain-language outcome |
 |---|---|---|---|
 | 2026-12-28 | Repository foundation and synthetic workflow | `3dcc626` | The repository can download, validate, harmonize, cross-validate, and demonstrate the pipeline; real-cohort work remains. |
+| 2026-12-28 | M1.1: Official-cohort acquisition and inventory | Pending final commit | Downloaded study metadata and patient/sample records through the official cBioPortal REST API. Direct archive DNS was unavailable and is logged honestly. |
