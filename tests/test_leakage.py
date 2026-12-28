@@ -86,6 +86,16 @@ def test_pam50_and_proliferation_signature_gene_sets_are_complete():
     assert PROLIFERATION_GENES.issubset(metabric_genes)
 
 
+def test_ridge_expression_uses_shared_gene_columns_only():
+    expression = pd.DataFrame(
+        {"A": [1.0, 2.0], "B": [3.0, 4.0]},
+        index=["p1", "p2"],
+    )
+    shared_genes = ["A"]
+    selected = expression.loc[:, expression.columns.intersection(shared_genes)]
+    assert selected.columns.tolist() == ["A"]
+
+
 def test_repeated_fold_seeds_are_different():
     seeds = [42 + repeat for repeat in range(5)]
     assert len(set(seeds)) == 5

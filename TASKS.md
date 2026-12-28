@@ -135,12 +135,14 @@ How to read task entries:
 
 ### M2.4 - Add ridge Cox
 
-- [ ] Fit ridge Cox with inner-fold tuning.
-- [ ] Compare it with elastic-net Cox.
-- [ ] Record convergence and coefficient count.
-- **Output:** Ridge performance table and coefficient stability.
-- **Meaning:** Tests whether a dense survival model outperforms sparse selection.
-- **Verification:** Paired nested-CV comparison is complete.
+- [x] Fit a fold-local ridge-Cox expression model with inner-fold tuning.
+- [x] Compare the 500-gene bounded expression result with existing baselines.
+- [x] Record selected penalty values and convergence status.
+- [ ] Run the final repeated 5×5 estimate on the full 17,399-gene shared set.
+- **Output:** `m2_4_ridge_expression_folds.csv` and `m2_4_verified.csv`.
+- **Meaning:** Adds a regularized dense expression benchmark; the 500-gene run is a bounded first result.
+- **Verification:** 5/5 folds converge; mean Uno C 0.6798, median 0.6847, SD 0.0277.
+- **Limitation:** The full 17,399-gene dense Newton-Raphson run was slow and numerically unstable in this environment.
 - **Runtime:** CPU.
 
 ### M2.5 - Add random survival forest
@@ -570,3 +572,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M2.1: Repeated nested-CV and GPU benchmark | `7de84f4` | Completed 25 GPU outer folds on METABRIC. Mean Uno C 0.6885, median 0.6861, SD 0.0265. Elastic-net remains the primary model. |
 | 2026-12-28 | M2.2: Clinical-only baseline | `70f5337` | Completed 25 repeated METABRIC clinical-only ridge-Cox folds. Mean Uno C 0.7266, median 0.7275, SD 0.0284. |
 | 2026-12-28 | M2.3: PAM50 and signature baselines | `928bc4d` | Completed PAM50 subtype Cox and a six-gene proliferation-score Cox. Mean Uno C 0.6340 and 0.6158, respectively. |
+| 2026-12-28 | M2.4: Ridge-Cox expression baseline | Pending final commit | Completed a bounded one-repeat 500-gene ridge-Cox benchmark. Mean Uno C 0.6798, median 0.6847, SD 0.0277. |

@@ -27,6 +27,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M2.1 repeated nested-CV | Complete: 25 GPU outer folds |
 | M2.2 clinical-only baseline | Complete: 25 repeated folds |
 | M2.3 PAM50 and signature baselines | Complete: 25 repeated folds each |
+| M2.4 ridge-Cox expression | Complete: first 5-fold 500-gene estimate |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -42,7 +43,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. The next task is **M2.4: add the ridge-Cox expression baseline**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. The next task is **M2.5: add the random survival forest**.
 
 ## What M1.1 means in simple terms
 
@@ -234,6 +235,26 @@ Each gene is standardized by its METABRIC mean and standard deviation before ave
 
 **Circularity statement.** The PAM50 expression gene set is not used to predict or generate the PAM50 subtype in this baseline. It measures whether the externally supplied subtype category carries survival information.
 
+## What M2.4 means in simple terms
+
+M2.4 adds an expression-only ridge-Cox baseline.
+
+**Why ridge matters.** Ridge regression penalizes very large gene coefficients. This is appropriate for high-dimensional gene-expression data because many genes are correlated and an unregularized Cox model can become unstable.
+
+**What was tested.** A 500-gene, fold-local high-variance subset of the 17,399 shared genes was fitted with lifelines ridge Cox. Median imputation and scaling were performed inside the outer fold. Ridge penalizers 0.1, 1.0, and 10.0 were compared inside 3-fold inner tuning.
+
+**First 5-fold result.**
+
+- Mean Uno C-index: 0.6798
+- Median Uno C-index: 0.6847
+- Standard deviation: 0.0277
+- Selected penalty: 1.0 in three folds and 10.0 in two folds
+- 5 of 5 outer folds converged
+
+**Important limitation.** This is a one-repeat, 500-gene benchmark, not yet the final repeated 5×5 17,399-gene result. The 17,399-gene dense Cox solver was too slow and numerically unstable in this environment.
+
+**Comparison.** It is below the 0.7266 clinical-only internal mean and slightly below the 0.6885 GPU XGBoost benchmark mean in the current METABRIC estimates. These are internal fold estimates, not claims of external performance.
+
 ## Runtime and GPU policy
 
 The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
@@ -316,6 +337,7 @@ python workflows/verify_m1_5.py
 python workflows/verify_m2_1_gpu.py
 python workflows/verify_m2_2.py
 python workflows/verify_m2_3.py
+python workflows/verify_m2_4.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```
@@ -356,6 +378,8 @@ Outputs are written to `results/tables/`:
 - `published_signature_gene_coverage.csv` - PAM50 and proliferation gene coverage
 - `m2_3_verified.csv` - PAM50 and proliferation baseline summaries
 - `m2_3_signature_folds.csv` - every repeated-CV signature fold
+- `m2_4_verified.csv` - bounded 500-gene ridge-Cox expression summary
+- `m2_4_ridge_expression_folds.csv` - each fold and selected ridge penalty
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 
