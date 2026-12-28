@@ -25,6 +25,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M1.4 SCAN-B/GSE96058 normalization | Complete: 3,273 patients, 30,865 genes |
 | M1.5 complete cohort inventory | Complete: 17,399 shared genes |
 | M2.1 repeated nested-CV | Complete: 25 GPU outer folds |
+| M2.2 clinical-only baseline | Complete: 25 repeated folds |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -40,7 +41,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark; the next task is **M2.2: build the clinical-only baseline**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. The next task is **M2.3: build the PAM50 and published-signature baselines**.
 
 ## What M1.1 means in simple terms
 
@@ -169,6 +170,39 @@ M2.1 verifies that the model is tested honestly rather than by accidentally seei
 
 **What this does and does not prove.** It proves that the repeated fold machinery and GPU benchmark run, and it gives a defensible internal estimate for a nonlinear survival model. It does **not** replace the elastic-net Cox primary model. Elastic-net Cox remains the prespecified main model and will receive a separate fold-stable publication result.
 
+## What M2.2 means in simple terms
+
+M2.2 creates the clinical-only baseline. This answers: “How well can routine breast-cancer variables predict 5-year overall survival before gene-expression features are added?”
+
+**Clinical variables used.**
+
+- Age
+- Tumor stage
+- Tumor size
+- Positive lymph nodes
+- Histologic grade
+- ER status
+- HER2 status
+- PR status
+
+Missing values are filled from the training fold only. Categorical variables are converted into one-hot indicators. Numeric variables are standardized inside the training pipeline.
+
+**Regularization.** The model is ridge-regularized Cox regression. Ridge shrinkage was tuned across 0.001, 0.01, 0.1, 1.0, and 10.0 using the inner 3-fold loop. The unpenalized model was excluded because the coefficient solver became ill-conditioned. Across the 25 completed outer folds, ridge strength 10.0 was selected in 24 folds and 0.01 in one fold.
+
+**METABRIC 5-year result.**
+
+- Mean Uno C-index: 0.7266
+- Median Uno C-index: 0.7275
+- Standard deviation: 0.0284
+- Range: 0.6629 to 0.7835
+- 25 of 25 outer folds completed
+
+**Comparison with M2.1.** The XGBoost GPU benchmark had mean Uno C 0.6885 across 25 folds, so it was 0.0380 lower than the clinical-only mean in this internal METABRIC comparison. This is descriptive, not a publication conclusion: paired resampling and external cohorts are still required.
+
+**Full-data coefficient overview.** The largest full-data ridge coefficients were negative ER, tumor stage, age, grade, positive lymph nodes, PR status, HER2 status, and tumor size. Coefficient signs describe association in the METABRIC data, not clinical causality.
+
+**Why this matters.** The clinical-only baseline is the benchmark that every expression model must beat or improve on. It is also a strong reason to continue toward combined expression-plus-clinical modeling rather than assuming gene expression automatically adds information.
+
 ## Runtime and GPU policy
 
 The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
@@ -249,6 +283,7 @@ python workflows/verify_m1_4.py
 python workflows/create_cohort_inventory.py
 python workflows/verify_m1_5.py
 python workflows/verify_m2_1_gpu.py
+python workflows/verify_m2_2.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```
@@ -283,6 +318,9 @@ Outputs are written to `results/tables/`:
 - `cohort_inventory.csv` - patient, event, age, gene, and clinical-variable baseline
 - `shared_gene_inventory.csv` - 17,399 genes present across all three cohorts
 - `pairwise_gene_intersection.csv` - shared-gene counts for every cohort pair
+- `m2_2_verified.csv` - clinical-only ridge-Cox repeated-CV summary
+- `m2_2_clinical_folds.csv` - every outer fold and selected ridge alpha
+- `m2_2_clinical_coefficients.csv` - full-data clinical coefficient magnitudes
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 

@@ -89,6 +89,22 @@ def test_m2_1_gpu_benchmark_result_is_in_valid_c_index_range():
     assert folds_completed == 25
 
 
+def test_clinical_baseline_numeric_and_categorical_columns_are_available():
+    from src.clinical_baseline import _available_clinical_columns
+
+    clinical = pd.DataFrame({
+        "age": [50, 60],
+        "lymph_nodes_positive": [0, 1],
+        "er_status": ["Positive", "Negative"],
+        "her2_status": ["Positive", "Negative"],
+    })
+    numeric, categorical = _available_clinical_columns(clinical)
+    assert "age" in numeric
+    assert "lymph_nodes_positive" in numeric
+    assert "er_status" in categorical
+    assert "her2_status" in categorical
+
+
 def test_cohort_shift_returns_auc_and_group_means():
     source = pd.DataFrame(
         np.random.default_rng(42).normal(0, 1, size=(40, 8)),

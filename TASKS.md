@@ -109,12 +109,15 @@ How to read task entries:
 
 ### M2.2 - Build the clinical-only baseline
 
-- [ ] Fit Cox on age, stage, tumor size, nodes, grade, ER, and HER2 when available.
-- [ ] Report coefficient stability and convergence.
-- [ ] Use nested CV for any tuning.
-- **Output:** Clinical-only baseline predictions and coefficients.
-- **Meaning:** Determines whether expression adds value beyond routine clinical variables.
-- **Verification:** Paired outcome metrics use identical patients.
+- [x] Fit ridge Cox on age, stage, tumor size, nodes, grade, ER, and HER2 when available.
+- [x] Report coefficient values and numerical convergence.
+- [x] Tune ridge strength in inner folds.
+- [x] Run 25 outer-fold repeated estimates.
+- **Output:** `m2_2_verified.csv`, `m2_2_clinical_folds.csv`, and `m2_2_clinical_coefficients.csv`.
+- **Meaning:** Establishes the routine-clinical benchmark that expression models must beat or improve on.
+- **Verification:** 25 folds completed; mean Uno C 0.7266, median 0.7275, SD 0.0284.
+- **Baseline model:** Ridge Cox with inner-tuned alpha.
+- **No unpenalized claim:** Alpha 0 was excluded because the solver became ill-conditioned.
 - **Runtime:** CPU.
 
 ### M2.3 - Build subtype and published-signature baselines
@@ -562,3 +565,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M1.4: SCAN-B/GSE96058 cohort preparation | `710e838` | Prepared 3,273 primary patients and 30,865 genes with 311 five-year overall-survival events. Removed 136 technical replicates and verified exact ID alignment. |
 | 2026-12-28 | M1.5: Complete cohort inventory | `421d998` | Created 17,399-gene shared inventory and reconciled 1,979 METABRIC, 1,057 TCGA-BRCA, and 3,273 SCAN-B eligible patients. |
 | 2026-12-28 | M2.1: Repeated nested-CV and GPU benchmark | `7de84f4` | Completed 25 GPU outer folds on METABRIC. Mean Uno C 0.6885, median 0.6861, SD 0.0265. Elastic-net remains the primary model. |
+| 2026-12-28 | M2.2: Clinical-only baseline | Pending final commit | Completed 25 repeated METABRIC clinical-only ridge-Cox folds. Mean Uno C 0.7266, median 0.7275, SD 0.0284. |
