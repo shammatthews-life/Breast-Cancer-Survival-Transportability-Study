@@ -329,8 +329,12 @@ def main() -> None:
 
     # Analysis horizon: clamp follow-up and censor all events after 5 years.
     original_events = clinical["event"].copy()
-    clinical["time"] = clinical["time"].clip(upper=HORIZON_DAYS)
-    clinical["event"] = original_events & (clinical["time"] <= HORIZON_DAYS)
+    original_time = clinical["time"].copy()
+    clinical["event"] = (
+        original_events.astype(bool)
+        & (original_time <= HORIZON_DAYS)
+    )
+    clinical["time"] = original_time.clip(upper=HORIZON_DAYS)
 
     patient_flow.append({
         "step": "expression_clinical_inner_join",

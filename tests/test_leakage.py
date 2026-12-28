@@ -49,6 +49,13 @@ def test_cohort_validation_counts_patients_and_events():
     assert result.expression_genes == 1
 
 
+def test_tcga_rsem_is_logged_with_positive_values():
+    rsem = np.array([0.0, 1.0, 197.09])
+    transformed = np.log2(rsem.clip(min=0) + 1)
+    assert transformed.min() >= 0
+    assert transformed.max() < np.log2(198.09 + 1)
+
+
 def test_cohort_shift_returns_auc_and_group_means():
     source = pd.DataFrame(
         np.random.default_rng(42).normal(0, 1, size=(40, 8)),

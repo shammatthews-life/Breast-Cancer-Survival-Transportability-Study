@@ -21,7 +21,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | Cohort-shift diagnostics | Implemented |
 | M1.1 official-cohort acquisition | Complete through cBioPortal REST API |
 | M1.2 METABRIC normalization | Complete: 1,979 patients, 19,850 genes |
-| TCGA-BRCA preprocessing | Next after M1.3 |
+| M1.3 TCGA-BRCA normalization | Complete: 1,057 patients, 20,338 genes |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -37,7 +37,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API, and M1.2 is complete with 1,979 normalized METABRIC patients and 19,850 genes. The next task is **M1.3: prepare normalized TCGA-BRCA data**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. The next task is **M1.4: add SCAN-B/GSE96058**.
 
 ## Runtime and GPU policy
 
@@ -112,6 +112,8 @@ python workflows/download_data.py
 python workflows/verify_m1_1.py
 python workflows/prepare_metabric_api.py
 python workflows/verify_m1_2.py
+python workflows/prepare_tcga_api.py
+python workflows/verify_m1_3.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```

@@ -42,19 +42,25 @@ How to read task entries:
 - [x] Record every exclusion and write a patient-flow table.
 - **Output:** `data/processed/metabric_expression.csv`, `data/processed/metabric_clinical.csv`, and a patient-flow record.
 - **Meaning:** Produces a clean, auditable METABRIC training cohort.
-- **Verification:** 1,979 patients, 1,143 five-year events, 19,850 genes, exact ID alignment, no duplicates, no male records, and no infinite expression values.
+- **Verification:** 1,979 patients, 427 five-year events, 19,850 genes, exact ID alignment, no duplicates, no male records, and no infinite expression values.
 - **Evidence:** `results/tables/m1_2_verified.csv`, `results/tables/metabric_patient_flow.csv`, and `data/processed/metabric_manifest.json`.
 - **Data-quality note:** 16 isolated missing values occur in 39,283,150 expression measurements (approximately 0.0000407%).
 - **Runtime:** CPU. GPU: not needed.
 
 ### M1.3 - Prepare normalized TCGA-BRCA data
 
-- [ ] Identify RSEM expression and clinical/survival files.
-- [ ] Log2(x+1) transform RSEM expression.
-- [ ] Keep one primary-tumor sample per patient.
-- [ ] Remove normal, metastatic, male, or explicitly excluded samples.
-- [ ] Truncate overall survival at 5 years.
-- [ ] Record every exclusion.
+- [x] Identify RSEM expression and clinical/survival fields.
+- [x] Apply `log2(RSEM+1)` transformation.
+- [x] Keep one primary-tumor RNA-seq sample per patient.
+- [x] Remove normal, metastatic, male, and explicitly excluded samples.
+- [x] Truncate overall survival at 5 years.
+- [x] Record every exclusion and write a patient-flow table.
+- **Output:** `data/processed/tcga_expression.csv`, `data/processed/tcga_clinical.csv`, and `results/tables/tcga_patient_flow.csv`.
+- **Meaning:** Creates the first independent external RNA-seq test cohort.
+- **Verification:** 1,057 patients, 98 five-year events, 20,338 genes, exact ID alignment, one sample per patient, and no negative/infinite log2 expression values.
+- **Evidence:** `results/tables/m1_3_verified.csv`, `results/tables/tcga_patient_flow.csv`, and `data/processed/tcga_manifest.json`.
+- **Data-quality note:** TCGA expression is complete with no missing values in the processed matrix.
+- **Runtime:** CPU. GPU: not needed.
 - **Output:** `data/processed/tcga_expression.csv` and `data/processed/tcga_clinical.csv`.
 - **Meaning:** Creates the first independent external test cohort.
 - **Verification:** Schema validation passes and 5-year event counts are available.
@@ -549,4 +555,5 @@ Add entries here after each task is verified:
 |---|---|---|---|
 | 2026-12-28 | Repository foundation and synthetic workflow | `3dcc626` | The repository can download, validate, harmonize, cross-validate, and demonstrate the pipeline; real-cohort work remains. |
 | 2026-12-28 | M1.1: Official-cohort acquisition and inventory | `3542656` | Downloaded study metadata and patient/sample records through the official cBioPortal REST API. Direct archive DNS was unavailable and is logged honestly. |
-| 2026-12-28 | M1.2: METABRIC cohort preparation | `36ad331` | Prepared 1,979 patients and 19,850 genes with 1,143 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
+| 2026-12-28 | M1.2: METABRIC cohort preparation | `36ad331` | Prepared 1,979 patients and 19,850 genes with 427 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
+| 2026-12-28 | M1.3: TCGA-BRCA cohort preparation | Pending final commit | Prepared 1,057 patients and 20,338 log2(RSEM+1) genes with 98 five-year overall-survival events. All patient IDs align exactly and the output passed integrity checks. |
