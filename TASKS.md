@@ -576,4 +576,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M2.2: Clinical-only baseline | `70f5337` | Completed 25 repeated METABRIC clinical-only ridge-Cox folds. Mean Uno C 0.7266, median 0.7275, SD 0.0284. |
 | 2026-12-28 | M2.3: PAM50 and signature baselines | `928bc4d` | Completed PAM50 subtype Cox and a six-gene proliferation-score Cox. Mean Uno C 0.6340 and 0.6158, respectively. |
 | 2026-12-28 | M2.4: Ridge-Cox expression baseline | `33c63da` | Completed a bounded one-repeat 500-gene ridge-Cox benchmark. Mean Uno C 0.6798, median 0.6847, SD 0.0277. |
-| 2027-01-02 | M2.5: Random survival forest | Pending final commit | Completed 25 CPU outer folds with a 500-gene shared set. Mean Uno C 0.6639, median 0.6656, SD 0.0327. |
+| 2027-01-02 | M2.5: Random survival forest | `24decb7` | Completed 25 CPU outer folds with a 500-gene shared set. Mean Uno C 0.6639, median 0.6656, SD 0.0327. |
