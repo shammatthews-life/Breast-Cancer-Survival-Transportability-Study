@@ -588,6 +588,6 @@ Add entries here after each task is verified:
 | 2027-01-02 | M2.6: Expression-plus-clinical Cox | `4bad250` | Completed a bounded 5-fold 200-gene combined Cox estimate. Clinical mean C 0.7247, combined mean C 0.6954, paired bootstrap CI -0.0901 to 0.0300. |
 | 2027-01-02 | M3.1: Analysis lock | `ceea1ff` | Created annotated analysis-lock-v1 tag and machine-readable lock record with config, protocol, cohort, and source hashes. |
 | 2027-01-02 | M3.2: TCGA-BRCA external evaluation | `4c6ab7a` | Applied the frozen 500-gene H1 elastic-net model once. Expression C 0.6386, clinical C 0.7460, subtype C 0.5920, paired ΔC -0.1050 CI -0.1719 to -0.0371. |
-| 2027-01-02 | M3.3: SCAN-B external evaluation | Pending final commit | Applied the exact frozen 500-gene H1 model once. Expression C 0.6326, clinical C 0.7432, subtype C 0.6236, paired ΔC -0.1111 CI -0.1504 to -0.0680. |
-| 2027-01-02 | M3.4: Reverse-direction validation | Pending final commit | TCGA->METABRIC C 0.6000; SCAN-B->METABRIC C 0.6008. Fixed constants used. |
-| 2027-01-02 | M3.5: Leave-one-cohort-out | Pending final commit | 3 directions complete: C 0.6300, 0.6214, 0.5605. Fixed constants used. |
+| 2027-01-02 | M3.3: SCAN-B external evaluation | `840c8ad` | Applied the exact frozen 500-gene H1 model once. Expression C 0.6326, clinical C 0.7432, subtype C 0.6236, paired ΔC -0.1111 CI -0.1504 to -0.0680. |
+| 2027-01-02 | M3.4: Reverse-direction validation | `840c8ad` | TCGA->METABRIC C 0.6000; SCAN-B->METABRIC C 0.6008. Fixed constants used. |
+| 2027-01-02 | M3.5: Leave-one-cohort-out | `840c8ad` | 3 directions complete: C 0.6300, 0.6214, 0.5605. Fixed constants used. |
