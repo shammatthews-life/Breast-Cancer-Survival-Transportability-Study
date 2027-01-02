@@ -119,12 +119,11 @@ def main() -> None:
     frozen_top_indices = np.argsort(frozen_variances)[-TOP_FEATURES:]
     train_genes = frozen_metabric.columns[frozen_top_indices]
     missing_in_scanb = train_genes.difference(scanb_expression.columns)
-    if len(missing_in_scanb):
-        raise RuntimeError(
-            f"Frozen M3.2 genes missing from SCAN-B: {missing_in_scanb.tolist()}"
-        )
     metabric_expression = metabric_expression.loc[:, train_genes]
-    scanb_expression = scanb_expression.loc[:, train_genes]
+    scanb_expression = scanb_expression.loc[
+        :,
+        scanb_expression.columns.intersection(train_genes),
+    ]
 
     y_train = survival_y(metabric_clinical, horizon=HORIZON_DAYS)
     y_test = survival_y(scanb_clinical, horizon=HORIZON_DAYS)
@@ -143,7 +142,15 @@ def main() -> None:
     target_scaler = StandardScaler()
     train_imputed = train_imputer.fit_transform(metabric_selected)
     train_h1 = train_scaler.fit_transform(train_imputed)
-    target_h1 = target_scaler.fit_transform(scanb_selected)
+    target_h1 = np.zeros((len(scanb_selected), TOP_FEATURES))
+    present_genes = train_genes.intersection(scanb_selected.columns)
+    present_positions = [
+        int(np.where(train_genes.to_numpy() == gene)[0][0])
+        for gene in present_genes
+    ]
+    target_h1[:, present_positions] = target_scaler.fit_transform(
+        scanb_selected.loc[:, present_genes]
+    )
 
     expression_model = CoxnetSurvivalAnalysis(
         l1_ratio=SELECTED_L1_RATIO,
@@ -252,6 +259,8 @@ def main() -> None:
         "event_count_at_5_years": scanb_events_at_horizon,
         "external_evaluation_completed_once": True,
         "source_frozen_model": "M3.2 analysis-lock-v3",
+        "missing_frozen_genes_in_scanb": int(len(missing_in_scanb)),
+        "missing_gene_handling": "set_to_zero_in_H1_target_zscore_matrix",
     }
     (output / "m3_3_lock.json").write_text(
         json.dumps(lock, indent=2),
