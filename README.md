@@ -28,6 +28,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M2.2 clinical-only baseline | Complete: 25 repeated folds |
 | M2.3 PAM50 and signature baselines | Complete: 25 repeated folds each |
 | M2.4 ridge-Cox expression | Complete: first 5-fold 500-gene estimate |
+| M2.5 random survival forest | Complete: 25 CPU outer folds |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -43,7 +44,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. The next task is **M2.5: add the random survival forest**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. The next task is **M2.6: add the expression-plus-clinical model**.
 
 ## What M1.1 means in simple terms
 
@@ -255,6 +256,33 @@ M2.4 adds an expression-only ridge-Cox baseline.
 
 **Comparison.** It is below the 0.7266 clinical-only internal mean and slightly below the 0.6885 GPU XGBoost benchmark mean in the current METABRIC estimates. These are internal fold estimates, not claims of external performance.
 
+## What M2.5 means in simple terms
+
+M2.5 adds a nonlinear random survival forest benchmark.
+
+**Why random survival forest.** A random survival forest can model nonlinear relationships and interactions that a Cox model may miss. It is a useful comparison, but it may overfit when the feature count is much larger than the patient count.
+
+**What was tested.** The workflow used 500 fold-local high-variance genes from the 17,399 shared gene set. Median imputation and scaling were fitted inside the training fold. A fixed inner grid tuned:
+
+- 100 or 150 trees
+- Unlimited depth or depth 5
+- Minimum leaf size 3
+- `sqrt` feature sampling
+
+**25-fold CPU result.**
+
+- Mean Uno C-index: 0.6639
+- Median Uno C-index: 0.6656
+- Standard deviation: 0.0327
+- Range: 0.5909 to 0.7122
+- 25 of 25 outer folds completed
+
+**GPU note.** scikit-survival RandomSurvivalForest has no CUDA backend. The RTX 4050 was idle for this model; the CPU was used because the supported library does not expose GPU acceleration.
+
+**Permutation importance.** The workflow permuted each of 20 selected genes within the test fold and measured the decrease in Uno C. The mean importance values were very small and some were negative. This is expected in a noisy, small-event setting and is a warning not to overinterpret individual genes.
+
+**Comparison.** The random forest mean 0.6639 was below the clinical-only ridge-Cox mean 0.7266 and the GPU XGBoost benchmark mean 0.6885 in the current internal METABRIC estimates. This is not external validation and does not prove that nonlinear models are useless.
+
 ## Runtime and GPU policy
 
 The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
@@ -338,6 +366,7 @@ python workflows/verify_m2_1_gpu.py
 python workflows/verify_m2_2.py
 python workflows/verify_m2_3.py
 python workflows/verify_m2_4.py
+python workflows/verify_m2_5.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```
@@ -380,6 +409,9 @@ Outputs are written to `results/tables/`:
 - `m2_3_signature_folds.csv` - every repeated-CV signature fold
 - `m2_4_verified.csv` - bounded 500-gene ridge-Cox expression summary
 - `m2_4_ridge_expression_folds.csv` - each fold and selected ridge penalty
+- `m2_5_verified.csv` - 25-fold random-survival-forest summary
+- `m2_5_rsf_folds.csv` - each fold, selected parameters, and runtime
+- `m2_5_feature_importance.csv` - cautious permutation-importance ranking
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 

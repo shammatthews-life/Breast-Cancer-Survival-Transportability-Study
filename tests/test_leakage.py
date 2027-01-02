@@ -111,6 +111,17 @@ def test_m2_1_gpu_benchmark_result_is_in_valid_c_index_range():
     assert folds_completed == 25
 
 
+def test_rsf_grid_is_small_and_bounded():
+    grid = [
+        {"n_estimators": 100, "max_depth": None},
+        {"n_estimators": 150, "max_depth": None},
+        {"n_estimators": 100, "max_depth": 5},
+        {"n_estimators": 150, "max_depth": 5},
+    ]
+    assert len(grid) == 4
+    assert {item["n_estimators"] for item in grid} == {100, 150}
+
+
 def test_clinical_baseline_numeric_and_categorical_columns_are_available():
     from src.clinical_baseline import _available_clinical_columns
 

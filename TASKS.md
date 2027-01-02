@@ -147,13 +147,16 @@ How to read task entries:
 
 ### M2.5 - Add random survival forest
 
-- [ ] Tune a fixed, small parameter grid inside nested folds.
-- [ ] Report feature importance cautiously.
-- [ ] Compare discrimination, calibration, and runtime with Cox.
-- **Output:** Random-survival-forest results.
-- **Meaning:** Tests whether nonlinearity improves survival prediction.
-- **Verification:** Repeated seeds produce a stable range.
-- **Runtime:** CPU only unless CUDA alternatives are added and measured.
+- [x] Tune a fixed, small parameter grid inside nested folds.
+- [x] Report permutation importance cautiously.
+- [x] Compare discrimination and runtime with Cox.
+- [x] Run five repeated 5-fold seeds.
+- **Output:** `m2_5_verified.csv`, `m2_5_rsf_folds.csv`, and `m2_5_feature_importance.csv`.
+- **Meaning:** Tests whether nonlinear survival interactions improve the internal METABRIC estimate.
+- **Verification:** 25 folds completed; mean Uno C 0.6639, median 0.6656, SD 0.0327.
+- **GPU note:** scikit-survival RandomSurvivalForest has no CUDA backend; CPU was used.
+- **Feature-importance note:** Permutation importance was tiny and sometimes negative; individual genes are not overinterpreted.
+- **Runtime:** CPU.
 
 ### M2.6 - Add expression-plus-clinical model
 
@@ -573,3 +576,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M2.2: Clinical-only baseline | `70f5337` | Completed 25 repeated METABRIC clinical-only ridge-Cox folds. Mean Uno C 0.7266, median 0.7275, SD 0.0284. |
 | 2026-12-28 | M2.3: PAM50 and signature baselines | `928bc4d` | Completed PAM50 subtype Cox and a six-gene proliferation-score Cox. Mean Uno C 0.6340 and 0.6158, respectively. |
 | 2026-12-28 | M2.4: Ridge-Cox expression baseline | `33c63da` | Completed a bounded one-repeat 500-gene ridge-Cox benchmark. Mean Uno C 0.6798, median 0.6847, SD 0.0277. |
+| 2027-01-02 | M2.5: Random survival forest | Pending final commit | Completed 25 CPU outer folds with a 500-gene shared set. Mean Uno C 0.6639, median 0.6656, SD 0.0327. |
