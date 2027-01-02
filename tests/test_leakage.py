@@ -133,6 +133,18 @@ def test_combined_cox_alpha_vector_unpenalizes_clinical():
     assert alpha_vector[clinical_count:].tolist() == [1.0, 1.0, 1.0]
 
 
+def test_ipcw_censoring_weights_include_event_after_horizon():
+    from src.calibration import censoring_weights
+
+    time = np.array([100.0, 200.0, 2500.0, 3000.0])
+    event = np.array([1, 0, 1, 0])
+    eligible, weights, status = censoring_weights(time, event, 1826.25)
+    assert eligible.tolist() == [True, False, True, True]
+    assert status.tolist() == [1.0, 0.0, 0.0, 0.0]
+    assert weights[2] > 0
+    assert weights[3] > 0
+
+
 def test_clinical_baseline_numeric_and_categorical_columns_are_available():
     from src.clinical_baseline import _available_clinical_columns
 

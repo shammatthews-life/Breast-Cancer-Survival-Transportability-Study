@@ -239,12 +239,14 @@ How to read task entries:
 
 ### M4.1 - Add 5-year calibration
 
-- [ ] Compute calibration slope and calibration-in-the-large.
-- [ ] Produce predicted-versus-observed Kaplan-Meier decile plots.
-- [ ] Compare raw and recalibrated source models.
-- **Output:** Calibration figures and table.
+- [x] Compute IPCW calibration slope and calibration-in-the-large.
+- [x] Produce predicted-versus-observed Kaplan-Meier decile plots.
+- [x] Compare raw and target-recalibrated source models.
+- [x] Bootstrap raw calibration slope and in-large uncertainty.
+- **Output:** `m4_1_calibration.csv`, `m4_1_deciles.csv`, `m4_1_recalibration.csv`, and `m4_1_calibration.png`.
 - **Meaning:** Shows whether ranking is useful while absolute risk remains accurate.
-- **Verification:** Resampling uncertainty is reported.
+- **Verification:** Raw METABRIC/TCGA/SCAN-B slope and in-large bootstrap CIs reported; target recalibration labelled oracle.
+- **Approach:** IPCW logistic calibration plus Kaplan-Meier deciles. Target-outcome recalibration is exploratory.
 - **Runtime:** CPU.
 
 ### M4.2 - Add IPCW Brier score
@@ -591,3 +593,4 @@ Add entries here after each task is verified:
 | 2027-01-02 | M3.3: SCAN-B external evaluation | `840c8ad` | Applied the exact frozen 500-gene H1 model once. Expression C 0.6326, clinical C 0.7432, subtype C 0.6236, paired ΔC -0.1111 CI -0.1504 to -0.0680. |
 | 2027-01-02 | M3.4: Reverse-direction validation | `840c8ad` | TCGA->METABRIC C 0.6000; SCAN-B->METABRIC C 0.6008. Fixed constants used. |
 | 2027-01-02 | M3.5: Leave-one-cohort-out | `840c8ad` | 3 directions complete: C 0.6300, 0.6214, 0.5605. Fixed constants used. |
+| 2027-01-03 | M4.1: 5-year calibration | Pending final commit | Added IPCW calibration slope/in-large, bootstrap CIs, Kaplan-Meier deciles, and target-recalibrated oracle sensitivity. |

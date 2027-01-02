@@ -35,6 +35,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M3.3 SCAN-B external evaluation | Complete: one frozen H1 evaluation |
 | M3.4 reverse-direction validation | Complete: TCGA/SCAN-B to METABRIC |
 | M3.5 leave-one-cohort-out | Complete: 3 pair-training directions |
+| M4.1 5-year calibration | Complete: raw and target-recalibrated oracle |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -50,7 +51,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. M2.6 is complete with a first 5-fold 200-gene expression-plus-clinical estimate. M3.1 is complete with an annotated `analysis-lock-v1` tag and a machine-readable lock record. M3.2 is complete with one frozen H1 elastic-net evaluation on TCGA-BRCA. M3.3 is complete with one frozen H1 evaluation on SCAN-B. M3.4 is complete with two reverse directions. M3.5 is complete with three leave-one-cohort-out directions. The next task is **M4.1: add 5-year calibration**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. M2.6 is complete with a first 5-fold 200-gene expression-plus-clinical estimate. M3.1 is complete with an annotated `analysis-lock-v1` tag and a machine-readable lock record. M3.2 is complete with one frozen H1 elastic-net evaluation on TCGA-BRCA. M3.3 is complete with one frozen H1 evaluation on SCAN-B. M3.4 is complete with two reverse directions. M3.5 is complete with three leave-one-cohort-out directions. M4.1 is complete with IPCW calibration, Kaplan-Meier deciles, bootstrap uncertainty, and target-recalibrated oracle sensitivity. The next task is **M4.2: add 5-year IPCW Brier score**.
 
 ## What M1.1 means in simple terms
 
@@ -407,6 +408,41 @@ Pooling METABRIC with another cohort did not produce a large improvement over th
 
 **Important limitation.** LOCO used fixed M3.2 constants rather than fully retuning each pair. It is a pooling sensitivity, not the final fully tuned LOCO protocol.
 
+## What M4.1 means in simple terms
+
+M4.1 asks whether the model's 5-year absolute risk is trustworthy, not only whether it ranks patients.
+
+**Five approaches considered.**
+
+1. Unweighted logistic calibration - simple but ignores censoring.
+2. Cox slope/intercept fit - common but depends on a fitted Cox model and may hide censoring.
+3. IPCW logistic calibration - accounts for censoring before 5 years and is the chosen primary method.
+4. Kaplan-Meier decile plot - intuitive observed risk by predicted decile.
+5. Target-outcome recalibration - a labeled oracle sensitivity that uses target outcomes.
+
+**Chosen primary approach.** IPCW logistic calibration was selected because 5-year event status is censored by follow-up. Patients censored before 5 years are excluded, while events before 5 years and censoring after 5 years receive inverse-censoring weights. Calibration slope and calibration-in-the-large are fitted on the weighted logistic scale.
+
+**Decile plot.** Predicted 5-year risk is grouped into deciles. Observed risk is estimated with Kaplan-Meier survival at 5 years. The plot shows whether predicted and observed risk agree across the range.
+
+**Raw and recalibrated.** Raw source models use METABRIC coefficients and baseline hazard. Target-recalibrated oracle models refit a target Cox model on source risk score and target outcomes. This is exploratory and is not an external performance claim.
+
+**Current calibration results.**
+
+| Cohort/model | Calibration slope | 95% bootstrap CI | Calibration-in-large | 95% bootstrap CI |
+|---|---:|---:|---:|---:|
+| METABRIC raw cross-fitted | 1.3387 | 1.1132 to 1.5688 | -0.0260 | -0.1376 to 0.0759 |
+| TCGA raw source | 0.7757 | 0.2523 to 1.3381 | -0.2493 | -0.5100 to 0.0017 |
+| SCAN-B raw source | 1.0952 | 0.7889 to 1.4539 | -0.7553 | -0.8796 to -0.6369 |
+
+**Interpretation.**
+
+- METABRIC cross-fitted calibration slope is above 1, suggesting the model's risk differences are somewhat too strong.
+- TCGA raw calibration slope is below 1 and has wide uncertainty.
+- SCAN-B raw calibration-in-large is strongly negative, meaning the source model underpredicts absolute 5-year risk.
+- Target-recalibrated oracle in-large moves close to zero in TCGA and SCAN-B, showing that baseline-hazard recalibration mainly fixes absolute-risk level.
+
+**Important limitation.** External target recalibration uses target outcomes and is an oracle sensitivity, not a deployable model. Raw source calibration is the primary external result.
+
 ## Runtime and GPU policy
 
 The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
@@ -494,6 +530,8 @@ python workflows/verify_m2_5.py
 python workflows/verify_m2_6.py
 python workflows/create_analysis_lock.py
 python workflows/verify_m3_1.py
+python workflows/m4_1_calibration.py
+python workflows/plot_m4_1_calibration.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```
@@ -550,6 +588,10 @@ Outputs are written to `results/tables/`:
 - `m3_4_lock.json` - fixed reverse model constants and directions
 - `m3_5_loco.csv` - three leave-one-cohort-out directions
 - `m3_5_lock.json` - fixed LOCO constants and directions
+- `m4_1_calibration.csv` - raw/recalibrated slopes, in-large, bootstrap uncertainty
+- `m4_1_deciles.csv` - predicted-versus-observed Kaplan-Meier deciles
+- `m4_1_recalibration.csv` - target-outcome oracle coefficients
+- `m4_1_calibration.png` - publication-ready calibration plot
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 

@@ -1,0 +1,3 @@
+cohort,source_risk_coefficient,target_log_likelihood,label
+tcga,0.4396849897329869,-842.8141958193396,target_outcome_recalibrated_oracle
+scanb,1.2918931724191833,-2565.0690161299917,target_outcome_recalibrated_oracle
