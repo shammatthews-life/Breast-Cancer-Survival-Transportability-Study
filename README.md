@@ -30,6 +30,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M2.4 ridge-Cox expression | Complete: first 5-fold 500-gene estimate |
 | M2.5 random survival forest | Complete: 25 CPU outer folds |
 | M2.6 expression-plus-clinical Cox | Complete: first 5-fold 200-gene estimate |
+| M3.1 analysis lock | Complete: `analysis-lock-v1` tag frozen |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -45,7 +46,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. M2.6 is complete with a first 5-fold 200-gene expression-plus-clinical estimate. The next task is **M3.1: freeze the analysis lock**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. M2.6 is complete with a first 5-fold 200-gene expression-plus-clinical estimate. M3.1 is complete with an annotated `analysis-lock-v1` tag and a machine-readable lock record. The next task is **M3.2: apply the METABRIC model once to TCGA-BRCA**.
 
 ## What M1.1 means in simple terms
 
@@ -307,6 +308,29 @@ M2.6 tests whether gene expression adds information beyond routine clinical vari
 
 **Why this matters.** A model that adds no expression information beyond clinical variables is scientifically useful. It prevents overclaiming and sets the exact question for external validation: does expression improve the clinical-only model in TCGA-BRCA or SCAN-B?
 
+## What M3.1 means in simple terms
+
+M3.1 freezes the analysis before external test results influence any tuning.
+
+**Tag.** The repository contains annotated tag `analysis-lock-v1` at commit `ceea1ff990b04e0ca0202c0c8a5b3011b6a94e12`.
+
+**Machine-readable record.** `analysis_lock_v1.json` records:
+
+- 5-year primary horizon
+- Uno's concordance index as the primary metric
+- METABRIC as the primary training cohort
+- TCGA-BRCA and SCAN-B as external cohorts
+- A prohibition on external-cohort tuning
+- Config and protocol SHA-256 hashes
+- Expression and clinical SHA-256 hashes for all three cohorts
+- Patient and 5-year event counts
+- SHA-256 hashes for all source and workflow Python files
+- Permitted post-lock exploratory analyses
+
+**Why this matters.** External validation is only trustworthy if the model, features, preprocessing, thresholds, and tuning rules were frozen before the external cohort was used. M3.1 makes that freeze auditable.
+
+**Post-lock rules.** Any new analysis after the tag is exploratory. It must not change the primary model, feature list, harmonization method, or threshold.
+
 ## Runtime and GPU policy
 
 The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
@@ -392,6 +416,8 @@ python workflows/verify_m2_3.py
 python workflows/verify_m2_4.py
 python workflows/verify_m2_5.py
 python workflows/verify_m2_6.py
+python workflows/create_analysis_lock.py
+python workflows/verify_m3_1.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```
@@ -439,6 +465,7 @@ Outputs are written to `results/tables/`:
 - `m2_5_feature_importance.csv` - cautious permutation-importance ranking
 - `m2_6_verified.csv` - combined versus clinical-only summary and paired bootstrap
 - `m2_6_combined_folds.csv` - each fold's clinical C, combined C, ΔC, and selected alpha
+- `analysis_lock_v1.json` - exact tag, protocol, cohort, and source hashes
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 

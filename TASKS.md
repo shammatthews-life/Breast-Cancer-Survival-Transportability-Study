@@ -176,13 +176,14 @@ How to read task entries:
 
 ### M3.1 - Freeze the analysis lock
 
-- [ ] Record final code and configuration hashes.
-- [ ] Run internal METABRIC analysis before external test access.
-- [ ] Create a dated analysis-lock tag.
-- [ ] List every permitted post-lock exploratory analysis.
-- **Output:** `analysis-lock-v1` git tag and a lock record.
+- [x] Record final code and configuration hashes.
+- [x] Run internal METABRIC analyses before external test access.
+- [x] Create annotated `analysis-lock-v1` tag.
+- [x] List every permitted post-lock exploratory analysis.
+- **Output:** `analysis-lock-v1` git tag and `analysis_lock_v1.json`.
 - **Meaning:** Prevents external-cohort results from influencing model tuning.
-- **Verification:** Git tag exists and protocol matches repository configuration.
+- **Verification:** Tag commit `ceea1ff990b04e0ca0202c0c8a5b3011b6a94e12`; protocol/config/cohort/source hashes recorded; external tuning prohibited.
+- **Evidence:** `analysis_lock_v1.json` and `workflows/verify_m3_1.py`.
 - **Runtime:** No training required.
 
 ### M3.2 - Apply the METABRIC model once to TCGA-BRCA
@@ -580,3 +581,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M2.4: Ridge-Cox expression baseline | `33c63da` | Completed a bounded one-repeat 500-gene ridge-Cox benchmark. Mean Uno C 0.6798, median 0.6847, SD 0.0277. |
 | 2027-01-02 | M2.5: Random survival forest | `24decb7` | Completed 25 CPU outer folds with a 500-gene shared set. Mean Uno C 0.6639, median 0.6656, SD 0.0327. |
 | 2027-01-02 | M2.6: Expression-plus-clinical Cox | `4bad250` | Completed a bounded 5-fold 200-gene combined Cox estimate. Clinical mean C 0.7247, combined mean C 0.6954, paired bootstrap CI -0.0901 to 0.0300. |
+| 2027-01-02 | M3.1: Analysis lock | `ceea1ff` | Created annotated analysis-lock-v1 tag and machine-readable lock record with config, protocol, cohort, and source hashes. |

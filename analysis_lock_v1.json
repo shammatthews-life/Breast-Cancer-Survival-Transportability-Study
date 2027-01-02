@@ -1,0 +1,125 @@
+{
+  "lock_version": "analysis-lock-v1",
+  "created_at_utc": "2027-01-02T17:17:04.127674+00:00",
+  "tag": "analysis-lock-v1",
+  "tag_commit": "ceea1ff990b04e0ca0202c0c8a5b3011b6a94e12",
+  "current_head": "ceea1ff990b04e0ca0202c0c8a5b3011b6a94e12",
+  "repository": "shammatthews-life/Breast-Cancer-Survival-Transportability-Study",
+  "primary_horizon_years": 5.0,
+  "primary_horizon_days": 1826.25,
+  "primary_metric": "Uno's concordance index",
+  "primary_training_cohort": "metabric",
+  "external_cohorts": [
+    "tcga",
+    "scanb"
+  ],
+  "external_tuning_prohibited": true,
+  "config_sha256": "e74c13f6de5e8c447b2a175f19e8ac9d985b6ac26d41b8452223c115e291a770",
+  "protocol_sha256": "6e25c855869fd4de826a5e04e1d0c506633af7adba9369b414682dddd57b62cb",
+  "cohort_data": [
+    {
+      "cohort": "metabric",
+      "role": "training",
+      "patient_count": 1979,
+      "event_count_at_5_years": 427,
+      "gene_count": 19850,
+      "expression_sha256": "68060e44754a628f83dfc4d66b161d3d516acaabd9fd88dea82457fb5ca2955d",
+      "clinical_sha256": "e864db964289d80892b453586b01e65bd6e155fd268fcfa99118cf9b4d44b2ba"
+    },
+    {
+      "cohort": "tcga",
+      "role": "external_test",
+      "patient_count": 1057,
+      "event_count_at_5_years": 98,
+      "gene_count": 20338,
+      "expression_sha256": "09aaaa75ea99b2655feedb498c22b3a4cfca71efb1a94a442593276e796856e9",
+      "clinical_sha256": "8ea97b3cf7ae03d5f0b8d776d4629e444c07a91252de5ed61473beda8c27fabe"
+    },
+    {
+      "cohort": "scanb",
+      "role": "external_test_optional",
+      "patient_count": 3273,
+      "event_count_at_5_years": 311,
+      "gene_count": 30865,
+      "expression_sha256": "d39ac6deb4fbbcbe1163ac18adc7e459c9dd35c79cd8f176121e63950c05550d",
+      "clinical_sha256": "b6b9330f86f07be504acd925b13dbe7a206ab7a48f2060e896ff13c04f1b2848"
+    }
+  ],
+  "cohort_hashes": {
+    "metabric": {
+      "expression": "68060e44754a628f83dfc4d66b161d3d516acaabd9fd88dea82457fb5ca2955d",
+      "clinical": "e864db964289d80892b453586b01e65bd6e155fd268fcfa99118cf9b4d44b2ba"
+    },
+    "tcga": {
+      "expression": "09aaaa75ea99b2655feedb498c22b3a4cfca71efb1a94a442593276e796856e9",
+      "clinical": "8ea97b3cf7ae03d5f0b8d776d4629e444c07a91252de5ed61473beda8c27fabe"
+    },
+    "scanb": {
+      "expression": "d39ac6deb4fbbcbe1163ac18adc7e459c9dd35c79cd8f176121e63950c05550d",
+      "clinical": "b6b9330f86f07be504acd925b13dbe7a206ab7a48f2060e896ff13c04f1b2848"
+    }
+  },
+  "source_hashes": {
+    "src/__init__.py": "211b2498bfae02e9efe0fb84792e303ab9cab60ff4c8c3d1ca24c2ef00ed2d56",
+    "src/clinical_baseline.py": "f22aa9a4dbf1d06d11a5a45e0a2e0a3dd5aa3f1526ff46db44d8dee50ae71c93",
+    "src/combined_cox.py": "4d39f2e9ad566aa917860d16e71da1206cc7221919b07b98bb441b568874570d",
+    "src/data.py": "13be719f29a9029ccf7c4d5ede9205ade5e79e7981a5746cdeedb18cf932c3b0",
+    "src/evaluate.py": "5c3bb23eed139d90bf54d4e23c6e03fe2c6819357092c63a59aaf0b40d38143a",
+    "src/gpu.py": "2cb39fecb54be022fda48565d83ca088f64b18257394e0c520e3240305d63809",
+    "src/harmonize.py": "e94669351a7a585175ca8ed17c051dc4b2a54ebc8540c9e2b173ea98d97d5ef9",
+    "src/models.py": "9cea835cdb2f58553cb78934546b1c0913e55464d8bb9e6a64a64c3744285333",
+    "src/nested_cv.py": "a362cceb52ab5f5b8a66f84de65e9ec958f32703b8c18928401b4390880dea6e",
+    "src/random_survival_forest.py": "21f14fb9a6718e6e4d7b907d8f1cb94d2dfb16e36381420d19d35d22a786ea29",
+    "src/ridge_expression.py": "d97bc5a7357bf6576622fb82d10c29cdeeadc78d2a69362733f1b428ddb0725a",
+    "src/shift.py": "fd4992ba9279b8b07a3c709e8cd5e27fd9fd480efc71c27185fe6310c8658a05",
+    "src/signature_baselines.py": "71339d112395a3bb8d7999bdf16d5924fba3cb3da900aad2d6f9abbaee0b2786",
+    "src/validation.py": "187e1aa272b40ba937911599024ba0d3e2f05beb729c770ef4515a7d18a8dd0f",
+    "workflows/analyze_shift.py": "c4b959b86af157d2828d87af1c3fbb8e049a2e62a2600aef115eb711655f55b0",
+    "workflows/check_signature_genes.py": "57a395d655033d8f878ccc9fdc54beebbe61bfbba4f4b4c3b06d0a6f237c45e4",
+    "workflows/create_analysis_lock.py": "421db71ffa9c45889769ba2fdae6986b569c2c670e07b9b62733c5fb498e1af3",
+    "workflows/create_cohort_inventory.py": "aad42ef2f28445c3b854c028104539f66dd7c79fd38bdbd90e70dd10c326f562",
+    "workflows/demo_synthetic.py": "1174354222f4307bde94e2dfc060b529162cd6d3cdf38cd24f72fdce84817ecd",
+    "workflows/download_data.py": "4d4f34ff01a126cbc6e9d208953634c9c1518c4bcc9e92e6ead987508af29171",
+    "workflows/inspect_scanb_matrix.py": "33de7b00782ec1e9148ad4f4cce96dcb7ce0f47923e489732f71c8596571f16b",
+    "workflows/prepare_cbio.py": "59c9038da84ce49095076227654314bd660e32660ce805e3a242efa200e91d0b",
+    "workflows/prepare_metabric_api.py": "8f44644df024dc0a389cf391f9e15c02b6a7c59462425d13041353c6d9ad6da6",
+    "workflows/prepare_scanb.py": "2f615c426da9e10dce667dfa3f666f2e941ee2a400875ccec6a55c35348bf25d",
+    "workflows/prepare_tcga_api.py": "c6b2379d6e5d532441de32677b725eb71d1b0203d975a5079518bff0b31bddcb",
+    "workflows/run_pipeline.py": "2ab6ce367e34771ad7d501c12ad0fbbca4b761a1321e6fbe4aa331a1ecaafd56",
+    "workflows/validate_data.py": "08b17771bdba014915d864a8cb2a63bb7eea3e9988f67c9f6bedcce7d2e99aeb",
+    "workflows/verify_m1_1.py": "67d8776cb0742656f61e2acc593448e7106470dda9cb45330472f0db284e3efa",
+    "workflows/verify_m1_2.py": "1e1040d9dc709bb3d9feb1444a03c15357b7cc3e23bf55de7ad8c0d32bb6040c",
+    "workflows/verify_m1_3.py": "0aef1f49429fc13fd47fc5f1008ccc5d2d57442b97952c77ccf33ddc63a2c7a6",
+    "workflows/verify_m1_4.py": "dc1fd5b0bd044fbef167327f701cd9a7fc70ef4ae7a41e154be1779772ca0867",
+    "workflows/verify_m1_5.py": "56254ba4d6356abdee73333dda2b61a1f5f922996954065569ac1527fa939e4b",
+    "workflows/verify_m2_1.py": "bb999573aba4b5198d6b506a3a69b5b70b6f160edc8cf2bf28958d9f7442ed66",
+    "workflows/verify_m2_1_gpu.py": "683803e945e2b0fbce99b23de92878442092cddcd472e0e8c8d4a246a4d85a22",
+    "workflows/verify_m2_2.py": "24406d4e07316136e47da14fb6c58190549cb08c4dbb1fe49b240e4f2fd7d90c",
+    "workflows/verify_m2_3.py": "a033f9abf622950b04a593757671889158decfede6a9033dbc4bbbf87e1261cc",
+    "workflows/verify_m2_4.py": "25818f580e69a1106763febc27b24f089c020d590e0aea46e4e4c92591abc8ab",
+    "workflows/verify_m2_5.py": "fd405e0fdbba2f3761628b69cc932e409eb816adc7e4cca33dc9a0a0a12cbb6a",
+    "workflows/verify_m2_6.py": "ffd3557936055c4a31b2b57ef854b5816b234372d1b86e016254e22974dc9791",
+    "workflows/verify_m3_1.py": "c6ad56cf7dafbe8d71e4bd335aa9bf43462282f35687a30f29b61eefac1b39d0"
+  },
+  "post_lock_exploratory_analyses": [
+    "cohort_classifier_auc",
+    "PCA_and_UMAP",
+    "subtype_case_mix",
+    "source_model_recalibration",
+    "target_cohort_ceiling",
+    "target_trained_coefficients",
+    "risk_score_cohort_interaction",
+    "subgroup_C_index",
+    "random_gene_control",
+    "shuffled_label_control",
+    "endpoint_sensitivity",
+    "treatment_era_sensitivity"
+  ],
+  "verification": {
+    "tag_exists": true,
+    "tag_commit_matches_head": true,
+    "config_and_protocol_hashes_recorded": true,
+    "all_cohort_files_hashes_recorded": true,
+    "all_source_files_hashes_recorded": true
+  }
+}
