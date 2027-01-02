@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
+from sklearn.impute import SimpleImputer
 from sksurv.linear_model import CoxPHSurvivalAnalysis, CoxnetSurvivalAnalysis
 from sksurv.metrics import concordance_index_ipcw
 
@@ -164,9 +165,11 @@ def main() -> None:
     metabric_selected = metabric_expression.loc[:, train_genes]
     tcga_selected = tcga_expression.loc[:, train_genes]
 
+    train_imputer = SimpleImputer(strategy="median")
     train_scaler = StandardScaler()
     target_scaler = StandardScaler()
-    train_h1 = train_scaler.fit_transform(metabric_selected)
+    train_imputed = train_imputer.fit_transform(metabric_selected)
+    train_h1 = train_scaler.fit_transform(train_imputed)
     target_h1 = target_scaler.fit_transform(tcga_selected)
 
     expression_model = CoxnetSurvivalAnalysis(
