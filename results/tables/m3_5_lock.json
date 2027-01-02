@@ -1,0 +1,57 @@
+{
+  "fixed_l1_ratio": 0.9,
+  "fixed_alpha": 0.04084238652674522,
+  "top_features": 500,
+  "horizon_days": 1826.25,
+  "directions": [
+    {
+      "direction": "metabric_tcga_to_scanb",
+      "source_a": "metabric",
+      "source_b": "tcga",
+      "target": "scanb",
+      "uno_c": 0.630017843480897,
+      "bootstrap_mean": 0.6303804129523563,
+      "bootstrap_lower": 0.5957377802937049,
+      "bootstrap_upper": 0.666361349342663,
+      "target_patients": 3273,
+      "target_events_at_5_years": 311,
+      "shared_genes": 17399,
+      "top_features": 500,
+      "l1_ratio": 0.9,
+      "alpha": 0.04084238652674522
+    },
+    {
+      "direction": "metabric_scanb_to_tcga",
+      "source_a": "metabric",
+      "source_b": "scanb",
+      "target": "tcga",
+      "uno_c": 0.6214137595601408,
+      "bootstrap_mean": 0.6230081527236643,
+      "bootstrap_lower": 0.5683929570664733,
+      "bootstrap_upper": 0.6756299775458269,
+      "target_patients": 1057,
+      "target_events_at_5_years": 98,
+      "shared_genes": 17399,
+      "top_features": 500,
+      "l1_ratio": 0.9,
+      "alpha": 0.04084238652674522
+    },
+    {
+      "direction": "tcga_scanb_to_metabric",
+      "source_a": "tcga",
+      "source_b": "scanb",
+      "target": "metabric",
+      "uno_c": 0.5605280597216145,
+      "bootstrap_mean": 0.5603672241670665,
+      "bootstrap_lower": 0.5328634590413064,
+      "bootstrap_upper": 0.5897548118099509,
+      "target_patients": 1979,
+      "target_events_at_5_years": 427,
+      "shared_genes": 17399,
+      "top_features": 500,
+      "l1_ratio": 0.9,
+      "alpha": 0.04084238652674522
+    }
+  ],
+  "external_evaluation_completed_once": true
+}

@@ -1,0 +1,20 @@
+{
+  "external_cohort": "scanb",
+  "evaluation_horizon_days": 1826.25,
+  "primary_harmonization": "H1_within_cohort_gene_zscore",
+  "selected_l1_ratio": 0.9,
+  "selected_alpha": 0.04084238652674522,
+  "top_features": 500,
+  "expression_c_index": 0.6326169286202054,
+  "clinical_c_index": 0.7431996981358534,
+  "subtype_c_index": 0.6236014724686493,
+  "paired_delta_mean": -0.11108341514508936,
+  "paired_delta_lower": -0.1503854028204885,
+  "paired_delta_upper": -0.06802197994227369,
+  "patient_count": 3273,
+  "event_count_at_5_years": 311,
+  "external_evaluation_completed_once": true,
+  "source_frozen_model": "M3.2 analysis-lock-v3",
+  "missing_frozen_genes_in_scanb": 34,
+  "missing_gene_handling": "set_to_zero_in_H1_target_zscore_matrix"
+}

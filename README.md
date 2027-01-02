@@ -32,6 +32,9 @@ This is not presented as a claim that any model is immediately clinically useful
 | M2.6 expression-plus-clinical Cox | Complete: first 5-fold 200-gene estimate |
 | M3.1 analysis lock | Complete: `analysis-lock-v1` tag frozen |
 | M3.2 TCGA-BRCA external evaluation | Complete: one frozen H1 evaluation |
+| M3.3 SCAN-B external evaluation | Complete: one frozen H1 evaluation |
+| M3.4 reverse-direction validation | Complete: TCGA/SCAN-B to METABRIC |
+| M3.5 leave-one-cohort-out | Complete: 3 pair-training directions |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -47,7 +50,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. M2.6 is complete with a first 5-fold 200-gene expression-plus-clinical estimate. M3.1 is complete with an annotated `analysis-lock-v1` tag and a machine-readable lock record. M3.2 is complete with one frozen H1 elastic-net evaluation on TCGA-BRCA. The next task is **M3.3: apply the METABRIC model once to SCAN-B**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. M2.6 is complete with a first 5-fold 200-gene expression-plus-clinical estimate. M3.1 is complete with an annotated `analysis-lock-v1` tag and a machine-readable lock record. M3.2 is complete with one frozen H1 elastic-net evaluation on TCGA-BRCA. M3.3 is complete with one frozen H1 evaluation on SCAN-B. M3.4 is complete with two reverse directions. M3.5 is complete with three leave-one-cohort-out directions. The next task is **M4.1: add 5-year calibration**.
 
 ## What M1.1 means in simple terms
 
@@ -359,6 +362,51 @@ M3.2 applies the METABRIC elastic-net Cox model once to TCGA-BRCA.
 
 **No post-result tuning.** The external evaluation completed once. The result was not used to change the gene list, alpha, L1 ratio, harmonization, or threshold.
 
+## What M3.3 means in simple terms
+
+M3.3 applies the exact M3.2 frozen METABRIC model once to SCAN-B/GSE96058.
+
+**Frozen model.** The same 500-gene list, L1 ratio 0.9, alpha 0.04084238652674522, and H1 within-cohort z-score rule were used.
+
+**SCAN-B target.** SCAN-B had 3,273 eligible primary patients and 311 overall-survival events within 5 years.
+
+**One-time result.**
+
+| Model | Uno C-index | Bootstrap 95% CI |
+|---|---:|---:|
+| Elastic-net expression H1 | 0.6326 | 0.5978 to 0.6696 |
+| Clinical-only | 0.7432 | 0.7138 to 0.7720 |
+| PAM50 subtype-only | 0.6236 | Not bootstrapped in this one-time run |
+
+**Paired added-value.** Expression-minus-clinical ΔC was -0.1111 with paired CI -0.1504 to -0.0680.
+
+**Missing-gene rule.** The exact M3.2 500-gene list contained 34 genes absent from SCAN-B. Those 34 target coefficients were set to zero in the target H1 z-score matrix. This preserves the exact model and does not replace genes or tune the model.
+
+**Interpretation.** SCAN-B showed the same negative pattern as TCGA-BRCA: expression did not improve clinical-only Cox. The result is slightly lower than TCGA expression C (0.6326 versus 0.6386), but both external expression estimates were below clinical-only and paired ΔC was negative.
+
+## What M3.4 means in simple terms
+
+M3.4 tests reverse transfer.
+
+- TCGA to METABRIC: Uno C 0.6000, bootstrap CI 0.5700 to 0.6287
+- SCAN-B to METABRIC: Uno C 0.6008, bootstrap CI 0.5675 to 0.6316
+
+Both reverse directions produced similar moderate estimates. This shows that a model trained on TCGA or SCAN-B and tested on METABRIC did not dramatically outperform the frozen METABRIC-to-external direction. The reverse run used fixed M3.2 constants, so it is a bounded sensitivity rather than a fully source-tuned reverse protocol.
+
+## What M3.5 means in simple terms
+
+M3.5 trains on pairs of cohorts and tests the held-out cohort.
+
+| Training pair | Held-out cohort | Uno C |
+|---|---|---:|
+| METABRIC + TCGA | SCAN-B | 0.6300 |
+| METABRIC + SCAN-B | TCGA | 0.6214 |
+| TCGA + SCAN-B | METABRIC | 0.5605 |
+
+Pooling METABRIC with another cohort did not produce a large improvement over the direct METABRIC-to-external result. The TCGA+SCAN-B to METABRIC direction was weaker, suggesting that the strongest source population or clinical mix matters.
+
+**Important limitation.** LOCO used fixed M3.2 constants rather than fully retuning each pair. It is a pooling sensitivity, not the final fully tuned LOCO protocol.
+
 ## Runtime and GPU policy
 
 The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
@@ -496,6 +544,12 @@ Outputs are written to `results/tables/`:
 - `analysis_lock_v1.json` - exact tag, protocol, cohort, and source hashes
 - `m3_2_tcga_external.csv` - one-time TCGA expression, clinical, and subtype C-indexes
 - `m3_2_lock.json` - M3.2 selected model, external counts, and completed-once flag
+- `m3_3_scanb_external.csv` - one-time SCAN-B expression, clinical, and subtype C-indexes
+- `m3_3_lock.json` - M3.3 missing-gene handling and completed-once flag
+- `m3_4_reverse_external.csv` - reverse TCGA/SCAN-B to METABRIC estimates
+- `m3_4_lock.json` - fixed reverse model constants and directions
+- `m3_5_loco.csv` - three leave-one-cohort-out directions
+- `m3_5_lock.json` - fixed LOCO constants and directions
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 

@@ -202,32 +202,35 @@ How to read task entries:
 
 ### M3.3 - Apply the METABRIC model to SCAN-B
 
-- [ ] Use the same frozen model and preprocessing.
-- [ ] Evaluate 5-year OS.
-- [ ] Compare TCGA and SCAN-B performance.
-- **Output:** SCAN-B external validation table.
+- [x] Use the same frozen model and preprocessing.
+- [x] Evaluate 5-year OS.
+- [x] Compare TCGA and SCAN-B performance.
+- **Output:** `m3_3_scanb_external.csv` and `m3_3_lock.json`.
 - **Meaning:** Separates platform and population shifts when one cohort differs.
-- **Verification:** No post-lock tuning and all events are documented.
+- **Verification:** 3,273 patients, 311 events, expression C 0.6326, clinical C 0.7432, subtype C 0.6236, paired ΔC -0.1111 CI -0.1504 to -0.0680.
+- **Missing-gene rule:** 34 exact M3.2 genes absent from SCAN-B were set to zero in target H1 matrix.
 - **Runtime:** CPU.
 
 ### M3.4 - Reverse-direction validation
 
-- [ ] Train TCGA and test METABRIC.
-- [ ] Train SCAN-B and test METABRIC if sufficient events exist.
-- [ ] Repeat the frozen external protocol.
-- **Output:** Reverse and asymmetry comparison table.
+- [x] Train TCGA and test METABRIC.
+- [x] Train SCAN-B and test METABRIC.
+- [x] Repeat the fixed external protocol.
+- **Output:** `m3_4_reverse_external.csv` and `m3_4_lock.json`.
 - **Meaning:** Shows whether failure is directional or general.
-- **Verification:** Separate result rows, CIs, and event counts.
+- **Verification:** TCGA->METABRIC C 0.6000; SCAN-B->METABRIC C 0.6008.
+- **Limitation:** Fixed M3.2 constants were used; source-specific tuning remains future work.
 - **Runtime:** CPU.
 
 ### M3.5 - Leave-one-cohort-out validation
 
-- [ ] Train on every pair of available cohorts.
-- [ ] Test on the held-out cohort.
-- [ ] Compare pooling with single-cohort training.
-- **Output:** LOCO matrix.
+- [x] Train on every pair of available cohorts.
+- [x] Test on the held-out cohort.
+- [x] Compare pooling with single-cohort training.
+- **Output:** `m3_5_loco.csv` and `m3_5_lock.json`.
 - **Meaning:** Quantifies whether cohort diversity improves transportability.
-- **Verification:** Held-out cohort is never used for tuning.
+- **Verification:** 3 directions complete; C 0.6300, 0.6214, 0.5605.
+- **Limitation:** Fixed M3.2 constants were used; full pair-specific tuning remains future work.
 - **Runtime:** CPU.
 
 ---
@@ -585,3 +588,6 @@ Add entries here after each task is verified:
 | 2027-01-02 | M2.6: Expression-plus-clinical Cox | `4bad250` | Completed a bounded 5-fold 200-gene combined Cox estimate. Clinical mean C 0.7247, combined mean C 0.6954, paired bootstrap CI -0.0901 to 0.0300. |
 | 2027-01-02 | M3.1: Analysis lock | `ceea1ff` | Created annotated analysis-lock-v1 tag and machine-readable lock record with config, protocol, cohort, and source hashes. |
 | 2027-01-02 | M3.2: TCGA-BRCA external evaluation | `4c6ab7a` | Applied the frozen 500-gene H1 elastic-net model once. Expression C 0.6386, clinical C 0.7460, subtype C 0.5920, paired ΔC -0.1050 CI -0.1719 to -0.0371. |
+| 2027-01-02 | M3.3: SCAN-B external evaluation | Pending final commit | Applied the exact frozen 500-gene H1 model once. Expression C 0.6326, clinical C 0.7432, subtype C 0.6236, paired ΔC -0.1111 CI -0.1504 to -0.0680. |
+| 2027-01-02 | M3.4: Reverse-direction validation | Pending final commit | TCGA->METABRIC C 0.6000; SCAN-B->METABRIC C 0.6008. Fixed constants used. |
+| 2027-01-02 | M3.5: Leave-one-cohort-out | Pending final commit | 3 directions complete: C 0.6300, 0.6214, 0.5605. Fixed constants used. |
