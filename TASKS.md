@@ -593,4 +593,4 @@ Add entries here after each task is verified:
 | 2027-01-02 | M3.4: Reverse-direction validation | `840c8ad` | TCGA->METABRIC C 0.6000; SCAN-B->METABRIC C 0.6008. Fixed constants used. |
 | 2027-01-02 | M3.5: Leave-one-cohort-out | `840c8ad` | 3 directions complete: C 0.6300, 0.6214, 0.5605. Fixed constants used. |
 | 2027-01-03 | M4.1: 5-year calibration | `1b92838` | Added IPCW calibration slope/in-large, bootstrap CIs, Kaplan-Meier deciles, and target-recalibrated oracle sensitivity. |
-| 2027-01-03 | M4.2-M5.4: Statistical completeness and shift decomposition | Pending final commit | Added Brier, AUC, paired ΔC, KM/DCA, Cox diagnostics, cohort shift, PCA, case mix, and target recalibration. |
+| 2027-01-03 | M4.2-M5.4: Statistical completeness and shift decomposition | `03637ca` | Added Brier, AUC, paired ΔC, KM/DCA, Cox diagnostics, cohort shift, PCA, case mix, and target recalibration. |
