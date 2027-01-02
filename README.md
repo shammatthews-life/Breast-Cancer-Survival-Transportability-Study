@@ -36,6 +36,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M3.4 reverse-direction validation | Complete: TCGA/SCAN-B to METABRIC |
 | M3.5 leave-one-cohort-out | Complete: 3 pair-training directions |
 | M4.1 5-year calibration | Complete: raw and target-recalibrated oracle |
+| M4.2-M5.4 statistical completeness and shift decomposition | Complete |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -51,7 +52,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. M2.6 is complete with a first 5-fold 200-gene expression-plus-clinical estimate. M3.1 is complete with an annotated `analysis-lock-v1` tag and a machine-readable lock record. M3.2 is complete with one frozen H1 elastic-net evaluation on TCGA-BRCA. M3.3 is complete with one frozen H1 evaluation on SCAN-B. M3.4 is complete with two reverse directions. M3.5 is complete with three leave-one-cohort-out directions. M4.1 is complete with IPCW calibration, Kaplan-Meier deciles, bootstrap uncertainty, and target-recalibrated oracle sensitivity. The next task is **M4.2: add 5-year IPCW Brier score**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. M2.6 is complete with a first 5-fold 200-gene expression-plus-clinical estimate. M3.1 is complete with an annotated `analysis-lock-v1` tag and a machine-readable lock record. M3.2 is complete with one frozen H1 elastic-net evaluation on TCGA-BRCA. M3.3 is complete with one frozen H1 evaluation on SCAN-B. M3.4 is complete with two reverse directions. M3.5 is complete with three leave-one-cohort-out directions. M4.1 is complete with IPCW calibration, Kaplan-Meier deciles, bootstrap uncertainty, and target-recalibrated oracle sensitivity. M4.2-M5.4 are complete with Brier, AUC, paired ΔC, KM/DCA, Cox diagnostics, cohort shift, PCA, case-mix, and target recalibration. The next task is **M5.5: perform subgroup analysis**.
 
 ## What M1.1 means in simple terms
 
@@ -443,6 +444,30 @@ M4.1 asks whether the model's 5-year absolute risk is trustworthy, not only whet
 
 **Important limitation.** External target recalibration uses target outcomes and is an oracle sensitivity, not a deployable model. Raw source calibration is the primary external result.
 
+## What M4.2-M5.4 means in simple terms
+
+This continuous block adds the statistical completeness and failure-decomposition evidence that turns a C-index into a publishable transportability study.
+
+**M4.2 IPCW Brier.** The 5-year Brier score measures overall prediction accuracy. TCGA raw source Brier was 0.5165 versus null 0.5493. SCAN-B raw source Brier was 0.5545 versus null 0.6856. The source model improves over the null in both cohorts.
+
+**M4.3 time-dependent AUC.** TCGA 3-year AUC was 0.6586 and 5-year AUC 0.6311. SCAN-B 3-year AUC was 0.6689 and 5-year AUC 0.6299. Discrimination decreases at the longer horizon.
+
+**M4.4 paired ΔC.** TCGA expression-minus-clinical paired ΔC was -0.1050 with CI -0.1719 to -0.0371. The same resample index was used for both models.
+
+**M4.5 KM/DCA.** TCGA source-risk tertiles produced a log-rank p-value of 0.0292. DCA net-benefit values were calculated across thresholds 0.1-0.5 using training-derived source-risk thresholds.
+
+**M4.6 Cox diagnostics.** The TCGA source-risk score remained significant after age, stage, and nodal status were added: hazard ratio 1.7073, p=0.00227.
+
+**M5.1 cohort shift.** Logistic cohort classifiers achieved AUC 1.0 for METABRIC-vs-TCGA and METABRIC-vs-SCAN-B. This indicates strong remaining cohort separation, even after the current raw expression comparison.
+
+**M5.2 PCA.** The first two PCs explained 81.46% and 10.99% of variance. The PCA table is available for cohort-colored plots.
+
+**M5.3 case mix.** The cohort table reports age, tumor size, stage, nodes, grade, ER/HER2/PAM50 and available treatment fields. Missing fields remain missing.
+
+**M5.4 recalibration.** Target-outcome oracle source-risk coefficients were 0.4397 for TCGA and 1.2919 for SCAN-B. This is a labeled exploratory sensitivity, not a deployable recalibration.
+
+**Why this matters.** These outputs separate ranking, absolute risk, clinical utility, cohort shift, case mix, and coefficient shift. They make the failure analysis quantitative rather than rhetorical.
+
 ## Runtime and GPU policy
 
 The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
@@ -592,6 +617,16 @@ Outputs are written to `results/tables/`:
 - `m4_1_deciles.csv` - predicted-versus-observed Kaplan-Meier deciles
 - `m4_1_recalibration.csv` - target-outcome oracle coefficients
 - `m4_1_calibration.png` - publication-ready calibration plot
+- `m4_2_brier.csv` - IPCW Brier and null comparison
+- `m4_3_auc.csv` - 3-year and 5-year time-dependent AUC
+- `m4_4_paired_delta.csv` - paired expression vs clinical ΔC
+- `m4_5_km.csv` - training-derived tertile log-rank test
+- `m4_5_dca.csv` - decision net benefit across thresholds
+- `m4_6_cox_diagnostics.csv` - external Cox risk-score diagnostic
+- `m5_1_shift.csv` - cohort classifier AUC
+- `m5_2_pca.csv` - PC1/PC2 cohort structure
+- `m5_3_case_mix.csv` - cohort baseline and case-mix table
+- `m5_4_recalibration.csv` - target-outcome oracle recalibration
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 

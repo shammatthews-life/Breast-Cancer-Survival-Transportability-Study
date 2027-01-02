@@ -1,0 +1,3 @@
+target_cohort,cohort_classifier_auc,mean_source_risk,mean_target_risk
+tcga,1.0,4.247659207584848e-34,1.0
+scanb,1.0,3.3265418927413558e-71,1.0

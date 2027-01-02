@@ -1,0 +1,4 @@
+cohort,patients,age_mean,age_median,tumor_size_sample_mean,tumor_size_sample_median,tumor_stage_sample_mean,tumor_stage_sample_median,lymph_nodes_positive_mean,lymph_nodes_positive_median,grade_sample_mean,grade_sample_median,er_status_top_category,er_status_sample_top_category,her2_status_top_category,pam50_subtype_top_category,tumor_stage_top_category,nodal_stage_top_category,tumor_size_mean,tumor_size_median,nhg_top_category,er_status_mean,er_status_median,her2_status_mean,her2_status_median
+metabric,1979,61.08988883274382,61.81,26.279815762538384,23.0,1.7360163710777625,2.0,2.003152916447714,0.0,2.41384778012685,3.0,Positve,Positive,Negative,LumA,,,,,,,,,
+tcga,1057,58.216650898770105,58.0,,,,,,,,,,,,BRCA_LumA,STAGE IIA,N0,,,,,,,
+scanb,3273,62.73541093797739,64.0,,,,,,,,,,,,LumA,,,19.832664402593394,17.0,G2,0.9215750081353726,1.0,0.13329101872421453,0.0

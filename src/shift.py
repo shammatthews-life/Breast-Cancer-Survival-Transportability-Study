@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
+from sklearn.impute import SimpleImputer
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.preprocessing import StandardScaler
@@ -43,6 +44,7 @@ def cohort_shift(
     ])
 
     pipeline = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
         ("scale", StandardScaler()),
         ("classifier", LogisticRegression(
             C=1.0,

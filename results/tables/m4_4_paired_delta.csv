@@ -1,0 +1,2 @@
+cohort,paired_delta_mean,paired_delta_lower,paired_delta_upper,model_a,model_b
+tcga,-0.10504073081246625,-0.17185876778006387,-0.03706981335545363,clinical_only,expression

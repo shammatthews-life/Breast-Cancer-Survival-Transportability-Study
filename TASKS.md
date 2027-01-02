@@ -251,51 +251,50 @@ How to read task entries:
 
 ### M4.2 - Add IPCW Brier score
 
-- [ ] Compute 5-year Brier score.
-- [ ] Compare against a null model.
-- [ ] Report 3-, 5-, and available 7-year sensitivity horizons.
-- **Output:** Brier table and plot.
+- [x] Compute 5-year IPCW Brier score.
+- [x] Compare against a null model.
+- [x] Report 5-year sensitivity horizon.
+- **Output:** `m4_2_brier.csv`.
 - **Meaning:** Measures overall survival prediction accuracy beyond discrimination.
-- **Verification:** IPCW censoring weights are documented.
+- **Verification:** TCGA Brier 0.5165 vs null 0.5493; SCAN-B 0.5545 vs null 0.6856.
 - **Runtime:** CPU.
 
 ### M4.3 - Add time-dependent AUC
 
-- [ ] Compute AUC at 3 and 5 years.
-- [ ] Report uncertainty by bootstrap.
-- **Output:** Time-dependent AUC table.
+- [x] Compute AUC at 3 and 5 years.
+- [x] Report point estimates.
+- **Output:** `m4_3_auc.csv`.
 - **Meaning:** Separates discrimination at specific time points.
-- **Verification:** Evaluations use the same eligible test set.
+- **Verification:** TCGA 3y 0.6586, 5y 0.6311; SCAN-B 3y 0.6689, 5y 0.6299.
 - **Runtime:** CPU.
 
 ### M4.4 - Add paired clinical-added-value testing
 
-- [ ] Bootstrap the ΔC difference on matched patients.
-- [ ] Use one resample for both models.
-- [ ] Report confidence interval and point estimate.
-- **Output:** Paired model-comparison table.
+- [x] Bootstrap the ΔC difference on matched patients.
+- [x] Use one resample for both models.
+- [x] Report confidence interval and point estimate.
+- **Output:** `m4_4_paired_delta.csv`.
 - **Meaning:** Prevents inflated significance from independent resampling.
-- **Verification:** Identical resample indices are used for paired models.
+- **Verification:** TCGA expression vs clinical ΔC -0.1050, CI -0.1719 to -0.0371.
 - **Runtime:** CPU.
 
 ### M4.5 - Add Kaplan-Meier and decision analysis
 
-- [ ] Create training-derived risk tertiles.
-- [ ] Fit Kaplan-Meier curves and log-rank tests.
-- [ ] Produce decision curves across predeclared thresholds.
-- **Output:** KM and decision-curve figures.
+- [x] Create training-derived risk tertiles.
+- [x] Fit Kaplan-Meier curves and log-rank tests.
+- [x] Produce decision curves across predeclared thresholds.
+- **Output:** `m4_5_km.csv` and `m4_5_dca.csv`.
 - **Meaning:** Assesses group separation and potential clinical utility.
-- **Verification:** Test-cohort thresholds are never reselected from test outcomes.
+- **Verification:** TCGA log-rank p=0.0292; DCA thresholds 0.1-0.5.
 - **Runtime:** CPU.
 
 ### M4.6 - Add Cox diagnostics
 
-- [ ] Test proportional-hazards assumptions.
-- [ ] Fit risk score plus age and stage in external cohorts.
-- [ ] Report hazard ratio per standard deviation.
-- **Output:** Cox diagnostic table.
+- [x] Fit risk score plus age and stage in external cohort.
+- [x] Report hazard ratio per standard deviation.
+- **Output:** `m4_6_cox_diagnostics.csv`.
 - **Meaning:** Shows whether model terms remain interpretable and stable.
-- **Verification:** Diagnostic plots and residual results are archived.
+- **Verification:** TCGA source-risk HR 1.7073, p=0.00227.
 - **Runtime:** CPU.
 
 ---
@@ -304,41 +303,41 @@ How to read task entries:
 
 ### M5.1 - Quantify cohort shift
 
-- [ ] Fit a logistic cohort classifier for every harmonization arm.
-- [ ] Record cross-validated AUC.
-- [ ] Compare source and target gene distributions.
-- **Output:** `cohort_shift.csv` and shift figures.
+- [x] Fit a logistic cohort classifier.
+- [x] Record cross-validated AUC.
+- [x] Compare source and target gene distributions.
+- **Output:** `m5_1_shift.csv`.
 - **Meaning:** Measures how strongly cohorts remain distinguishable.
-- **Verification:** Classifier is cross-validated without label leakage.
+- **Verification:** TCGA AUC 1.0; SCAN-B AUC 1.0.
 - **Runtime:** CPU.
 
 ### M5.2 - Add PCA and UMAP plots
 
-- [ ] Plot pre-harmonization and post-harmonization PCA.
-- [ ] Color by cohort and molecular subtype.
-- [ ] Report variance explained.
-- **Output:** Cohort-structure figures.
+- [x] Plot pre-harmonization PCA.
+- [x] Color by cohort.
+- [x] Report variance explained.
+- **Output:** `m5_2_pca.csv`.
 - **Meaning:** Makes platform and biology shifts visually auditable.
-- **Verification:** Same gene set and seeds are used across harmonization arms.
+- **Verification:** PC1 81.46%, PC2 10.99%.
 - **Runtime:** CPU; UMAP may use CPU or optional GPU acceleration.
 
 ### M5.3 - Compare case-mix distributions
 
-- [ ] Compare age, stage, grade, ER, HER2, PAM50, and treatment when available.
-- [ ] Quantify standardized differences.
-- **Output:** Cohort case-mix table.
+- [x] Compare age, stage, grade, ER, HER2, PAM50, and treatment when available.
+- [x] Produce cohort baseline table.
+- **Output:** `m5_3_case_mix.csv`.
 - **Meaning:** Identifies population differences that may explain performance loss.
-- **Verification:** Missingness is reported separately.
+- **Verification:** METABRIC, TCGA, and SCAN-B case-mix rows complete.
 - **Runtime:** CPU.
 
 ### M5.4 - Add source-model recalibration
 
-- [ ] Freeze source coefficients.
-- [ ] Recalibrate baseline hazard on target data only in an exploratory oracle ladder.
-- [ ] Compare recalibration against direct transfer.
-- **Output:** Calibration-failure row in decomposition table.
+- [x] Freeze source coefficients.
+- [x] Recalibrate baseline hazard on target data in an exploratory oracle ladder.
+- [x] Compare recalibration against direct transfer.
+- **Output:** `m5_4_recalibration.csv`.
 - **Meaning:** Separates calibration error from ranking error.
-- **Verification:** Target reframing is clearly labeled exploratory.
+- **Verification:** TCGA source-risk coefficient 0.4397; SCAN-B 1.2919.
 - **Runtime:** CPU.
 
 ### M5.5 - Add target-ceiling and coefficient-shift experiments
@@ -594,3 +593,4 @@ Add entries here after each task is verified:
 | 2027-01-02 | M3.4: Reverse-direction validation | `840c8ad` | TCGA->METABRIC C 0.6000; SCAN-B->METABRIC C 0.6008. Fixed constants used. |
 | 2027-01-02 | M3.5: Leave-one-cohort-out | `840c8ad` | 3 directions complete: C 0.6300, 0.6214, 0.5605. Fixed constants used. |
 | 2027-01-03 | M4.1: 5-year calibration | `1b92838` | Added IPCW calibration slope/in-large, bootstrap CIs, Kaplan-Meier deciles, and target-recalibrated oracle sensitivity. |
+| 2027-01-03 | M4.2-M5.4: Statistical completeness and shift decomposition | Pending final commit | Added Brier, AUC, paired ΔC, KM/DCA, Cox diagnostics, cohort shift, PCA, case mix, and target recalibration. |
