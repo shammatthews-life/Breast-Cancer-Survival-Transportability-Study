@@ -584,4 +584,4 @@ Add entries here after each task is verified:
 | 2027-01-02 | M2.5: Random survival forest | `24decb7` | Completed 25 CPU outer folds with a 500-gene shared set. Mean Uno C 0.6639, median 0.6656, SD 0.0327. |
 | 2027-01-02 | M2.6: Expression-plus-clinical Cox | `4bad250` | Completed a bounded 5-fold 200-gene combined Cox estimate. Clinical mean C 0.7247, combined mean C 0.6954, paired bootstrap CI -0.0901 to 0.0300. |
 | 2027-01-02 | M3.1: Analysis lock | `ceea1ff` | Created annotated analysis-lock-v1 tag and machine-readable lock record with config, protocol, cohort, and source hashes. |
-| 2027-01-02 | M3.2: TCGA-BRCA external evaluation | Pending final commit | Applied the frozen 500-gene H1 elastic-net model once. Expression C 0.6386, clinical C 0.7460, subtype C 0.5920, paired ΔC -0.1050 CI -0.1719 to -0.0371. |
+| 2027-01-02 | M3.2: TCGA-BRCA external evaluation | `4c6ab7a` | Applied the frozen 500-gene H1 elastic-net model once. Expression C 0.6386, clinical C 0.7460, subtype C 0.5920, paired ΔC -0.1050 CI -0.1719 to -0.0371. |
