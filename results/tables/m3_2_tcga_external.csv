@@ -1,0 +1,4 @@
+cohort,model,uno_c,bootstrap_mean,bootstrap_lower,bootstrap_upper,selected_l1_ratio,selected_alpha,top_features,patient_count,event_count_at_5_years
+tcga,elastic_net_expression_h1,0.6386475294733934,0.6397903530082708,0.5795565205249268,0.6946612971147,0.9,0.04084238652674522,500.0,1057,98
+tcga,clinical_only,0.746020364571061,0.7448310838207371,0.689610836007145,0.7953942924477955,,,,1057,98
+tcga,pam50_subtype,0.5920125647252796,,,,,,,1057,98

@@ -31,6 +31,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M2.5 random survival forest | Complete: 25 CPU outer folds |
 | M2.6 expression-plus-clinical Cox | Complete: first 5-fold 200-gene estimate |
 | M3.1 analysis lock | Complete: `analysis-lock-v1` tag frozen |
+| M3.2 TCGA-BRCA external evaluation | Complete: one frozen H1 evaluation |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -46,7 +47,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. M2.6 is complete with a first 5-fold 200-gene expression-plus-clinical estimate. M3.1 is complete with an annotated `analysis-lock-v1` tag and a machine-readable lock record. The next task is **M3.2: apply the METABRIC model once to TCGA-BRCA**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. M2.6 is complete with a first 5-fold 200-gene expression-plus-clinical estimate. M3.1 is complete with an annotated `analysis-lock-v1` tag and a machine-readable lock record. M3.2 is complete with one frozen H1 elastic-net evaluation on TCGA-BRCA. The next task is **M3.3: apply the METABRIC model once to SCAN-B**.
 
 ## What M1.1 means in simple terms
 
@@ -331,6 +332,33 @@ M3.1 freezes the analysis before external test results influence any tuning.
 
 **Post-lock rules.** Any new analysis after the tag is exploratory. It must not change the primary model, feature list, harmonization method, or threshold.
 
+## What M3.2 means in simple terms
+
+M3.2 applies the METABRIC elastic-net Cox model once to TCGA-BRCA.
+
+**Frozen model.** The METABRIC nested-CV tuning selected:
+
+- L1 ratio: 0.9
+- Alpha: 0.04084238652674522
+- 500 top-variance genes
+- H1 within-cohort gene z-score harmonization
+
+**External target.** TCGA-BRCA had 1,057 eligible patients and 98 overall-survival events within 5 years.
+
+**One-time external result.**
+
+| Model | Uno C-index | Bootstrap 95% CI |
+|---|---:|---:|
+| Elastic-net expression H1 | 0.6386 | 0.5796 to 0.6947 |
+| Clinical-only | 0.7460 | 0.6896 to 0.7954 |
+| PAM50 subtype-only | 0.5920 | Not bootstrapped in this one-time run |
+
+**Paired added-value test.** Expression-minus-clinical ΔC was -0.1050 with a paired bootstrap 95% CI of -0.1719 to -0.0371.
+
+**Interpretation.** The expression model did not transfer better than the clinical-only baseline. It was substantially lower in this one-time TCGA test, and the paired CI excluded zero on the negative side. This is a real negative external result. It does not prove that gene expression is useless; it proves that this bounded 500-gene H1 elastic-net model did not add value in TCGA-BRCA.
+
+**No post-result tuning.** The external evaluation completed once. The result was not used to change the gene list, alpha, L1 ratio, harmonization, or threshold.
+
 ## Runtime and GPU policy
 
 The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
@@ -466,6 +494,8 @@ Outputs are written to `results/tables/`:
 - `m2_6_verified.csv` - combined versus clinical-only summary and paired bootstrap
 - `m2_6_combined_folds.csv` - each fold's clinical C, combined C, ΔC, and selected alpha
 - `analysis_lock_v1.json` - exact tag, protocol, cohort, and source hashes
+- `m3_2_tcga_external.csv` - one-time TCGA expression, clinical, and subtype C-indexes
+- `m3_2_lock.json` - M3.2 selected model, external counts, and completed-once flag
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 

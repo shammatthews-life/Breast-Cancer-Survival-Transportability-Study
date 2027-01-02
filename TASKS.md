@@ -188,14 +188,16 @@ How to read task entries:
 
 ### M3.2 - Apply the METABRIC model once to TCGA-BRCA
 
-- [ ] Use frozen coefficients and harmonization.
-- [ ] Compute Uno C-index at 5 years.
-- [ ] Bootstrap 95% confidence intervals.
-- [ ] Compare against clinical-only and subtype-only Cox.
-- [ ] Never tune after seeing the result.
-- **Output:** TCGA external validation table.
+- [x] Use frozen coefficients and H1 harmonization.
+- [x] Compute Uno C-index at 5 years.
+- [x] Bootstrap 95% confidence intervals.
+- [x] Compare against clinical-only and subtype-only Cox.
+- [x] Never tune after seeing the result.
+- **Output:** `m3_2_tcga_external.csv` and `m3_2_lock.json`.
 - **Meaning:** Provides the primary cross-platform transfer estimate.
-- **Verification:** Patient count, event count, CI, and paired ΔC are reported.
+- **Verification:** 1,057 patients, 98 five-year events, expression C 0.6386, clinical C 0.7460, subtype C 0.5920, paired ΔC -0.1050 CI -0.1719 to -0.0371.
+- **Selected model:** L1 ratio 0.9, alpha 0.04084238652674522, 500 top-variance genes.
+- **External lock:** `analysis-lock-v3` at `cdf073210efa6f1e03794c6306de73f9d021da5b`.
 - **Runtime:** CPU; bootstrap uses modest parallel workers, GPU not needed.
 
 ### M3.3 - Apply the METABRIC model to SCAN-B
@@ -582,3 +584,4 @@ Add entries here after each task is verified:
 | 2027-01-02 | M2.5: Random survival forest | `24decb7` | Completed 25 CPU outer folds with a 500-gene shared set. Mean Uno C 0.6639, median 0.6656, SD 0.0327. |
 | 2027-01-02 | M2.6: Expression-plus-clinical Cox | `4bad250` | Completed a bounded 5-fold 200-gene combined Cox estimate. Clinical mean C 0.7247, combined mean C 0.6954, paired bootstrap CI -0.0901 to 0.0300. |
 | 2027-01-02 | M3.1: Analysis lock | `ceea1ff` | Created annotated analysis-lock-v1 tag and machine-readable lock record with config, protocol, cohort, and source hashes. |
+| 2027-01-02 | M3.2: TCGA-BRCA external evaluation | Pending final commit | Applied the frozen 500-gene H1 elastic-net model once. Expression C 0.6386, clinical C 0.7460, subtype C 0.5920, paired ΔC -0.1050 CI -0.1719 to -0.0371. |
