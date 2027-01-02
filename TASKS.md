@@ -160,12 +160,14 @@ How to read task entries:
 
 ### M2.6 - Add expression-plus-clinical model
 
-- [ ] Keep clinical variables unpenalized or separately fixed.
-- [ ] Fit expression coefficients inside the nested pipeline.
-- [ ] Compare paired discrimination with clinical-only Cox.
-- **Output:** Combined-model results and ΔC.
+- [x] Keep clinical variables unpenalized.
+- [x] Fit expression coefficients with ridge penalty inside the nested pipeline.
+- [x] Compare paired discrimination with clinical-only Cox.
+- [x] Run 5 outer folds and paired fold-local 1,000-resample bootstrap.
+- **Output:** `m2_6_verified.csv` and `m2_6_combined_folds.csv`.
 - **Meaning:** Quantifies whether expression adds information beyond clinical care variables.
-- **Verification:** Both models are evaluated on the same samples and resamples.
+- **Verification:** Clinical mean C 0.7247; combined mean C 0.6954; mean ΔC -0.0293; paired bootstrap CI -0.0901 to 0.0300.
+- **Limitation:** One repeat, 200-gene bounded estimate. Full 17,399-gene repeated combined Cox remains future work.
 - **Runtime:** CPU.
 
 ---
@@ -577,3 +579,4 @@ Add entries here after each task is verified:
 | 2026-12-28 | M2.3: PAM50 and signature baselines | `928bc4d` | Completed PAM50 subtype Cox and a six-gene proliferation-score Cox. Mean Uno C 0.6340 and 0.6158, respectively. |
 | 2026-12-28 | M2.4: Ridge-Cox expression baseline | `33c63da` | Completed a bounded one-repeat 500-gene ridge-Cox benchmark. Mean Uno C 0.6798, median 0.6847, SD 0.0277. |
 | 2027-01-02 | M2.5: Random survival forest | `24decb7` | Completed 25 CPU outer folds with a 500-gene shared set. Mean Uno C 0.6639, median 0.6656, SD 0.0327. |
+| 2027-01-02 | M2.6: Expression-plus-clinical Cox | Pending final commit | Completed a bounded 5-fold 200-gene combined Cox estimate. Clinical mean C 0.7247, combined mean C 0.6954, paired bootstrap CI -0.0901 to 0.0300. |

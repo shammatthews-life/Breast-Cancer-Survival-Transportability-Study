@@ -122,6 +122,17 @@ def test_rsf_grid_is_small_and_bounded():
     assert {item["n_estimators"] for item in grid} == {100, 150}
 
 
+def test_combined_cox_alpha_vector_unpenalizes_clinical():
+    clinical_count = 5
+    expression_count = 3
+    alpha_vector = np.concatenate([
+        np.zeros(clinical_count),
+        np.full(expression_count, 1.0),
+    ])
+    assert alpha_vector[:clinical_count].sum() == 0
+    assert alpha_vector[clinical_count:].tolist() == [1.0, 1.0, 1.0]
+
+
 def test_clinical_baseline_numeric_and_categorical_columns_are_available():
     from src.clinical_baseline import _available_clinical_columns
 

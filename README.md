@@ -29,6 +29,7 @@ This is not presented as a claim that any model is immediately clinically useful
 | M2.3 PAM50 and signature baselines | Complete: 25 repeated folds each |
 | M2.4 ridge-Cox expression | Complete: first 5-fold 500-gene estimate |
 | M2.5 random survival forest | Complete: 25 CPU outer folds |
+| M2.6 expression-plus-clinical Cox | Complete: first 5-fold 200-gene estimate |
 | Manuscript and reporting package | Planned |
 
 The public-cohort download scripts are included, but this environment could not resolve `download.cbioportal.org` during setup. The repository therefore remains reproducible while keeping a clear record of whether real data was acquired.
@@ -44,7 +45,7 @@ Status format:
 - `[x]` = completed and tested
 - `[!]` = blocked
 
-M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. The next task is **M2.6: add the expression-plus-clinical model**.
+M1.1 is complete through the official cBioPortal REST API. M1.2 is complete with 1,979 normalized METABRIC patients and 427 five-year events. M1.3 is complete with 1,057 normalized TCGA-BRCA patients and 98 five-year events. M1.4 is complete with 3,273 SCAN-B/GSE96058 patients, 311 five-year events, and 136 technical replicates removed. M1.5 is complete with 17,399 genes shared across all three cohorts. M2.1 is complete through a 25-fold GPU benchmark. M2.2 is complete with a 25-fold clinical-only ridge-Cox baseline. M2.3 is complete with PAM50 subtype and proliferation-score baselines. M2.4 is complete with a one-repeat 500-gene ridge-Cox expression estimate. M2.5 is complete with a 25-fold CPU random-survival-forest estimate. M2.6 is complete with a first 5-fold 200-gene expression-plus-clinical estimate. The next task is **M3.1: freeze the analysis lock**.
 
 ## What M1.1 means in simple terms
 
@@ -283,6 +284,29 @@ M2.5 adds a nonlinear random survival forest benchmark.
 
 **Comparison.** The random forest mean 0.6639 was below the clinical-only ridge-Cox mean 0.7266 and the GPU XGBoost benchmark mean 0.6885 in the current internal METABRIC estimates. This is not external validation and does not prove that nonlinear models are useless.
 
+## What M2.6 means in simple terms
+
+M2.6 tests whether gene expression adds information beyond routine clinical variables.
+
+**Model design.** Clinical variables are kept unpenalized. Expression variables receive ridge shrinkage. This lets the model use the clinical variables as a stable anchor while testing whether expression coefficients add independent information.
+
+**What was tested.** A 200-gene fold-local high-variance subset from the 17,399 shared genes was combined with age, stage, tumor size, positive lymph nodes, grade, ER, HER2, and PR. The expression ridge penalty was tuned inside 3-fold inner validation.
+
+**First 5-fold result.**
+
+- Clinical-only mean Uno C: 0.7247
+- Combined mean Uno C: 0.6954
+- Mean ΔC: -0.0293
+- Paired bootstrap mean ΔC: -0.0300
+- Paired bootstrap 95% CI: -0.0901 to 0.0300
+- 5 of 5 folds converged
+
+**Interpretation.** The combined model did not improve the clinical-only model in this bounded internal estimate. The paired bootstrap interval includes zero, so there is no evidence of added value. This is a real negative result, not a failed run.
+
+**Important limitation.** This is a one-repeat, 200-gene estimate. It is not the final repeated 5×5 17,399-gene combined model. The full high-dimensional Cox solver produced ill-conditioned warnings and was too slow for a bounded 25-fold run.
+
+**Why this matters.** A model that adds no expression information beyond clinical variables is scientifically useful. It prevents overclaiming and sets the exact question for external validation: does expression improve the clinical-only model in TCGA-BRCA or SCAN-B?
+
 ## Runtime and GPU policy
 
 The system reports an NVIDIA GeForce RTX 4050 Laptop GPU. GPU use is only helpful for machine-learning tasks that support CUDA; most current data preparation and Cox pipeline code runs on the CPU.
@@ -367,6 +391,7 @@ python workflows/verify_m2_2.py
 python workflows/verify_m2_3.py
 python workflows/verify_m2_4.py
 python workflows/verify_m2_5.py
+python workflows/verify_m2_6.py
 python workflows/validate_data.py
 python workflows/analyze_shift.py
 ```
@@ -412,6 +437,8 @@ Outputs are written to `results/tables/`:
 - `m2_5_verified.csv` - 25-fold random-survival-forest summary
 - `m2_5_rsf_folds.csv` - each fold, selected parameters, and runtime
 - `m2_5_feature_importance.csv` - cautious permutation-importance ranking
+- `m2_6_verified.csv` - combined versus clinical-only summary and paired bootstrap
+- `m2_6_combined_folds.csv` - each fold's clinical C, combined C, ΔC, and selected alpha
 
 These outputs should not be cherry-picked: report every prespecified harmonization arm and the event counts from the corresponding cohort.
 
